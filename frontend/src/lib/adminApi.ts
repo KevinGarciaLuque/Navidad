@@ -1,0 +1,94 @@
+import { API_URL } from './config';
+import { ApiError, request } from './api';
+import { adminSession } from './adminSession';
+import type {
+  AdminEventSummary,
+  AdminMessage,
+  AdminUser,
+  AuditEntry,
+  EventConfig,
+  EventDetail,
+  MessageState,
+  PublicState,
+  SoundTest,
+  StatusAction,
+} from './types';
+
+/** Llamada autenticada: si el token venció, cierra la sesión. */
+async function authed<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const s = adminSession.get();
+  if (!s) throw new ApiError(401, 'UNAUTHORIZED', 'Tu sesión terminó. Inicia sesión de nuevo.');
+  try {
+    return await request<T>(`/admin${path}`, { ...init, token: s.token });
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) adminSession.clear();
+    throw err;
+  }
+}
+
+const json = (method: string, body?: unknown): RequestInit => ({
+  method,
+  body: body === undefined ? undefined : JSON.stringify(body),
+});
+
+export interface EventInput {
+  nombre: string;
+  descripcion?: string | null;
+  pregunta?: string;
+  codigo?: string;
+  capacidad: number;
+  moderacion?: boolean;
+}
+
+export const adminApi = {
+  login: (correo: string, password: string) =>
+    request<{ token: string; user: AdminUser }>('/auth/login', json('POST', { correo, password })),
+
+  events: () => authed<{ events: AdminEventSummary[] }>('/events'),
+  createEvent: (input: EventInput) => authed<EventDetail>('/events', json('POST', input)),
+  detail: (id: number) => authed<EventDetail>(`/events/${id}`),
+  state: (id: number) => authed<PublicState>(`/events/${id}/state`),
+  updateEvent: (id: number, patch: Partial<Omit<EventInput, 'capacidad'>>) =>
+    authed<EventDetail>(`/events/${id}`, json('PATCH', patch)),
+  capacity: (id: number, capacidad: number) =>
+    authed<{ anterior: number; reubicados: unknown[]; celebracion: boolean }>(
+      `/events/${id}/capacity`,
+      json('PATCH', { capacidad }),
+    ),
+  config: (id: number, patch: Partial<EventConfig>) => authed<EventDetail>(`/events/${id}/config`, json('PATCH', patch)),
+  status: (id: number, action: StatusAction) => authed<EventDetail>(`/events/${id}/status`, json('POST', { action })),
+  replay: (id: number) => authed<unknown>(`/events/${id}/celebration/replay`, json('POST')),
+  resetCelebration: (id: number) => authed<unknown>(`/events/${id}/celebration/reset`, json('POST')),
+  soundTest: (id: number, sonido: SoundTest) =>
+    authed<{ ok: boolean; pantallas: number }>(`/events/${id}/sound-test`, json('POST', { sonido })),
+
+  messages: (id: number, estado?: MessageState) =>
+    authed<{ messages: AdminMessage[] }>(`/events/${id}/messages${estado ? `?estado=${estado}` : ''}`),
+  approve: (messageId: number) => authed<{ message: AdminMessage }>(`/messages/${messageId}/approve`, json('POST')),
+  reject: (messageId: number) => authed<{ message: AdminMessage }>(`/messages/${messageId}/reject`, json('POST')),
+  remove: (messageId: number) => authed<{ message: AdminMessage }>(`/messages/${messageId}`, json('DELETE')),
+  logs: (id: number) => authed<{ logs: AuditEntry[] }>(`/events/${id}/logs`),
+
+  /** Descarga el CSV (con el token en la cabecera, por eso no es un enlace simple). */
+  async downloadCsv(id: number) {
+    const s = adminSession.get();
+    const res = await fetch(`${API_URL}/api/admin/events/${id}/export.csv`, {
+      headers: { Authorization: `Bearer ${s?.token ?? ''}` },
+    });
+    if (res.status === 401) adminSession.clear();
+    if (!res.ok) throw new ApiError(res.status, 'EXPORT_FAILED', 'No se pudo exportar el CSV');
+    const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? `mensajes-${id}.csv`;
+    downloadBlob(await res.blob(), name);
+  },
+};
+
+export function downloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
