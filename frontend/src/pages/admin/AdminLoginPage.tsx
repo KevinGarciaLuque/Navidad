@@ -21,11 +21,11 @@ export function AdminLoginPage() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!correo.trim() || !password) return setError('Escribe tu correo y tu contraseña.');
+    if (!correo.trim() || !password.trim()) return setError('Escribe tu correo y tu contraseña.');
     setBusy(true);
     setError(null);
     try {
-      const { token, user } = await adminApi.login(correo.trim(), password);
+      const { token, user } = await adminApi.login(correo.trim(), password.trim());
       adminSession.set(token, user);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo iniciar sesión');
