@@ -149,6 +149,19 @@
     box-shadow: 0 0 0 4px rgb(212 175 55 / 0.15);
     background: rgb(18 8 14 / 0.75);
   }
+  /* Sin esto el icono del calendario sale negro y no se ve sobre el fondo oscuro. */
+  .input[type='date'] {
+    color-scheme: dark;
+    cursor: pointer;
+  }
+  .input[type='date']::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 1;
+    width: 1.35rem;
+    height: 1.35rem;
+    /* tiñe el icono de dorado claro */
+    filter: brightness(0) invert(86%) sepia(38%) saturate(710%) hue-rotate(357deg) brightness(103%);
+  }
   .input[aria-invalid='true'] {
     border-color: rgb(253 164 175 / 0.6);
   }

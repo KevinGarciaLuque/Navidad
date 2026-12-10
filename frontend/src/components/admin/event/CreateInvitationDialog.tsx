@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router';
 import { adminApi } from '../../../lib/adminApi';
 import { EVENT_TYPES, type EventType } from '../../../lib/invitation';
 import { toast, toastError } from '../../../lib/toast';
+import { DateTimeField } from '../DateTimeField';
 import { Action, Field } from '../ui';
 
 export function CreateInvitationDialog({ onClose }: { onClose: () => void }) {
@@ -70,9 +71,7 @@ export function CreateInvitationDialog({ onClose }: { onClose: () => void }) {
           <Field label="Nombre de los festejados">
             <input className="input" value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder={EVENT_TYPES[tipo].ejemplo} maxLength={80} required />
           </Field>
-          <Field label="Fecha y hora" hint="Puedes agregarla después.">
-            <input type="datetime-local" className="input" value={fecha} onChange={(e) => setFecha(e.target.value)} />
-          </Field>
+          <DateTimeField value={fecha} onChange={setFecha} hint="Puedes agregarla después." />
         </div>
         <div className="mt-7 flex justify-end gap-3">
           <Action onClick={onClose}>Cancelar</Action>

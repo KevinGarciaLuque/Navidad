@@ -3,6 +3,7 @@ import { useEffect, useState, type ChangeEvent, type ReactNode } from 'react';
 import { adminApi } from '../../../lib/adminApi';
 import { EVENT_TYPES, fileUrl, invitationUrl, THEMES, type EventType, type Invitation, type InvitationContent, type ModuleKey, type Theme } from '../../../lib/invitation';
 import { toast, toastError } from '../../../lib/toast';
+import { DateTimeField } from '../DateTimeField';
 import { Action, Card, Field, Toggle } from '../ui';
 
 const MODULE_LABELS: Record<ModuleKey, [string, string]> = {
@@ -108,18 +109,14 @@ export function InvitationEditor({ invitation, onSaved }: { invitation: Invitati
         <div className="space-y-5">
           <Card title="Lo principal" icon={<Palette className="h-5 w-5" />}>
             <div className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Tipo de evento">
-                  <select className="input" value={draft.tipo} onChange={(e) => patch({ tipo: e.target.value as EventType })}>
-                    {Object.entries(EVENT_TYPES).map(([k, v]) => (
-                      <option key={k} value={k}>{v.emoji} {v.nombre}</option>
-                    ))}
-                  </select>
-                </Field>
-                <Field label="Fecha y hora">
-                  <input type="datetime-local" className="input" value={c.fecha} onChange={(e) => setAndEnable({ fecha: e.target.value }, 'cuentaRegresiva', 'detalles')} />
-                </Field>
-              </div>
+              <Field label="Tipo de evento">
+                <select className="input" value={draft.tipo} onChange={(e) => patch({ tipo: e.target.value as EventType })}>
+                  {Object.entries(EVENT_TYPES).map(([k, v]) => (
+                    <option key={k} value={k}>{v.emoji} {v.nombre}</option>
+                  ))}
+                </select>
+              </Field>
+              <DateTimeField value={c.fecha} onChange={(fecha) => setAndEnable({ fecha }, 'cuentaRegresiva', 'detalles')} />
               <Field label="Nombre de los festejados">
                 <input className="input" value={c.titulo} maxLength={80} onChange={(e) => set({ titulo: e.target.value })} />
               </Field>
