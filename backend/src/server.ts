@@ -11,7 +11,7 @@ initSocket(server);
 await ensureInitialAdmin().catch((err) => console.error('No se pudo crear el administrador inicial:', err.message));
 
 server.listen(env.PORT, () => {
-  console.log(`❤  Conectar desde el Corazón — API escuchando en el puerto ${env.PORT} (${env.NODE_ENV})`);
+  console.log(`❤  Alavela — API escuchando en el puerto ${env.PORT} (${env.NODE_ENV})`);
 });
 
 async function shutdown(signal: string) {

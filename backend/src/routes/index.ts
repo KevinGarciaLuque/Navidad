@@ -14,7 +14,7 @@ import * as s from '../validators/schemas.js';
 export const router = Router();
 
 router.get('/health', (_req, res) => {
-  res.json({ ok: true, servicio: 'conectar-corazon', hora: new Date().toISOString() });
+  res.json({ ok: true, servicio: 'alavela', hora: new Date().toISOString() });
 });
 
 // ── Autenticación

@@ -22,4 +22,4 @@ export const CAPACITY_MIN = 1;
 export const CAPACITY_MAX = 500;
 
 export const DEFAULT_QUESTION =
-  '¿Qué pequeño gesto puedo hacer desde mi puesto de trabajo para conectar desde el corazón con las personas que me rodean?';
+  '¿Qué mensaje quieres dejar en nuestro corazón?';

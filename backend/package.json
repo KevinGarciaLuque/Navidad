@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "API y tiempo real de Conectar desde el Corazón — Hospital María, Departamento de TIC",
+  "description": "API y tiempo real de Alavela, invitaciones digitales",
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.build.json",

@@ -17,7 +17,7 @@ export const loginLimiter = rateLimit({
 
 /**
  * Envío de Post-it. En el auditorio, todos los celulares suelen salir por la misma IP
- * pública del Wi-Fi del hospital, por eso el límite es amplio; los duplicados se frenan
+ * pública del Wi-Fi del salón, por eso el límite es amplio; los duplicados se frenan
  * con el identificador de envío.
  */
 export const submitLimiter = rateLimit({

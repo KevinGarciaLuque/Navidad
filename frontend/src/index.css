@@ -1,16 +1,16 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-pine: #12382b;
-  --color-pine-600: #1a4a39;
+  --color-pine: #3a1f2e;
+  --color-pine-600: #4a2a3d;
   --color-wine: #8d2535;
   --color-wine-400: #b4404f;
   --color-gold: #d4af37;
   --color-gold-200: #f1dc9a;
   --color-gold-600: #a8861f;
   --color-ivory: #fff8e7;
-  --color-forest: #081f19;
-  --color-forest-900: #04120e;
+  --color-forest: #1d0f17;
+  --color-forest-900: #12080e;
 
   --font-display: 'Cormorant Garamond', 'Times New Roman', serif;
   --font-sans: 'Manrope Variable', 'Segoe UI', system-ui, sans-serif;
@@ -61,7 +61,7 @@
 
   /* Tarjeta de vidrio oscuro */
   .glass {
-    background: linear-gradient(160deg, rgb(18 56 43 / 0.55), rgb(8 31 25 / 0.7));
+    background: linear-gradient(160deg, rgb(62 31 48 / 0.55), rgb(29 15 23 / 0.7));
     border: 1px solid rgb(212 175 55 / 0.18);
     box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.65), inset 0 1px 0 rgb(255 248 231 / 0.06);
     backdrop-filter: blur(14px);
@@ -133,7 +133,7 @@
   .input {
     width: 100%;
     border-radius: 16px;
-    background: rgb(4 18 14 / 0.55);
+    background: rgb(18 8 14 / 0.55);
     border: 1px solid rgb(255 248 231 / 0.14);
     padding: 0.85rem 1rem;
     color: var(--color-ivory);
@@ -147,7 +147,7 @@
     outline: none;
     border-color: rgb(212 175 55 / 0.7);
     box-shadow: 0 0 0 4px rgb(212 175 55 / 0.15);
-    background: rgb(4 18 14 / 0.75);
+    background: rgb(18 8 14 / 0.75);
   }
   .input[aria-invalid='true'] {
     border-color: rgb(253 164 175 / 0.6);

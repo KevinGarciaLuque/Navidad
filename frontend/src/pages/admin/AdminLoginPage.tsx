@@ -1,7 +1,8 @@
-import { Eye, EyeOff, Heart, LockKeyhole, Mail } from 'lucide-react';
+import { Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
-import { ChristmasBackdrop } from '../../components/ambient/ChristmasBackdrop';
+import { Backdrop } from '../../components/ambient/Backdrop';
+import { Logo } from '../../components/brand/Brand';
 import { Button } from '../../components/ui/Button';
 import { adminApi } from '../../lib/adminApi';
 import { adminSession, useAdminSession } from '../../lib/adminSession';
@@ -35,14 +36,11 @@ export function AdminLoginPage() {
 
   return (
     <div className="relative flex min-h-[100dvh] items-center justify-center px-5 py-12">
-      <ChristmasBackdrop intensity={0.55} />
+      <Backdrop />
       <form onSubmit={submit} className="glass relative w-full max-w-md rounded-[2rem] p-8 sm:p-10" noValidate>
         <div className="mb-8 flex flex-col items-center text-center">
-          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-wine ring-1 ring-gold/40">
-            <Heart className="h-8 w-8 fill-current text-gold-200" />
-          </span>
-          <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.28em] text-gold-200/75">Conectar desde el Corazón</p>
-          <h1 className="mt-2 font-display text-4xl leading-tight">Mis eventos</h1>
+          <Logo className="text-5xl" />
+          <h1 className="mt-5 font-display text-3xl leading-tight">Mis eventos</h1>
           <p className="mt-2 text-sm text-ivory/60">Invitaciones y muro de buenos deseos</p>
         </div>
 

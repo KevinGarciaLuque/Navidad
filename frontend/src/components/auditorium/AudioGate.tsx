@@ -1,10 +1,10 @@
 import { Volume2, VolumeX } from 'lucide-react';
 import { motion } from 'motion/react';
-import { HospitalLogo } from '../brand/Brand';
+import { Logo } from '../brand/Brand';
 
 interface Props {
   onStart: (withSound: boolean) => void;
-  /** Nombre de los festejados cuando es el muro de una invitación. */
+  /** Nombre de los festejados o del evento. */
   titulo?: string;
 }
 
@@ -19,10 +19,8 @@ export function AudioGate({ onStart, titulo }: Props) {
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 1.2 } }}
     >
-      {!titulo && <HospitalLogo className="h-[8vh]" />}
-      <h1 className="font-display text-[7vh] leading-none">
-        {titulo ? <span className="text-gilded italic">{titulo}</span> : <>Conectar desde <span className="text-gilded italic">el Corazón</span></>}
-      </h1>
+      <Logo className="text-[5vh]" />
+      {titulo && <h1 className="max-w-[80vw] font-display text-[7vh] leading-none">{titulo}</h1>}
       <p className="max-w-[60vh] text-[2vh] text-ivory/70">
         Pantalla grande del corazón. Activa el sonido para acompañar cada mensaje con campanas, latidos y música.
       </p>

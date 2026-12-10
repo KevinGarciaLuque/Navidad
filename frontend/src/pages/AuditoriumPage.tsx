@@ -1,21 +1,19 @@
-import { HandHeart, HeartHandshake, PauseCircle, VolumeX, Wifi, WifiOff } from 'lucide-react';
+import { PauseCircle, VolumeX, Wifi, WifiOff } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router';
-import { ChristmasBackdrop } from '../components/ambient/ChristmasBackdrop';
-import { PineBranch } from '../components/ambient/PineBranch';
+import { Backdrop } from '../components/ambient/Backdrop';
 import { ArrivalOverlay, type ViewportSlot } from '../components/auditorium/ArrivalOverlay';
 import { AudioGate } from '../components/auditorium/AudioGate';
 import { CinematicFinale } from '../components/auditorium/CinematicFinale';
 import { FullscreenButton, toggleFullscreen } from '../components/auditorium/FullscreenButton';
 import { QrPanel } from '../components/auditorium/QrPanel';
-import { Particles } from '../components/invitation/Decor';
-import { BrandLine, HospitalLogo } from '../components/brand/Brand';
+import { Logo } from '../components/brand/Brand';
 import { PostItHeart, type SlotRect } from '../components/heart/PostItHeart';
 import { PostIt } from '../components/postit/PostIt';
 import { useArrivalQueue } from '../hooks/useArrivalQueue';
 import { useEventChannel } from '../hooks/useEventChannel';
-import { CONTENT } from '../lib/content';
+import { wallBrand } from '../lib/wall';
 import { getSocket } from '../lib/socket';
 import { sound } from '../lib/sound';
 import type { PublicMessage } from '../lib/types';
@@ -26,7 +24,7 @@ const STATUS_COPY: Record<string, { title: string; text: string } | undefined> =
   borrador: { title: 'Muy pronto comenzamos', text: 'Prepara tu celular: en unos momentos se abrirá la recepción de mensajes.' },
   pausado: { title: 'Pausa breve', text: 'La recepción se reanudará en un momento.' },
   cerrado: { title: 'Recepción cerrada', text: 'Gracias por cada pequeño gesto compartido.' },
-  finalizado: { title: 'Gracias por conectar desde el corazón', text: 'La actividad ha finalizado.' },
+  finalizado: { title: '¡Gracias por tus buenos deseos!', text: 'La actividad ha finalizado.' },
 };
 
 export function AuditoriumPage() {
@@ -172,40 +170,22 @@ export function AuditoriumPage() {
   const estado = state?.event.estado;
   const status = estado ? STATUS_COPY[estado] : undefined;
   const cinematic = finale.active;
-  const brand = state?.invitacion ?? null;
+  const brand = wallBrand(state);
 
   return (
     <div className={`relative h-[100dvh] overflow-hidden select-none ${pointerActive ? '' : 'cursor-none'}`}>
-      {brand ? (
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,#4a1f2b,#1c0c12_65%,#0d0508)]">
-          <Particles theme="noche" />
-        </div>
-      ) : (
-        <>
-          <ChristmasBackdrop intensity={1.2} />
-          <PineBranch seed={3} className="pointer-events-none absolute -left-[3vw] -top-[2vh] w-[24vw] opacity-80" />
-          <PineBranch seed={11} className="pointer-events-none absolute -right-[3vw] -top-[2vh] w-[24vw] -scale-x-100 opacity-80" />
-        </>
-      )}
+      <Backdrop />
 
       <div className="relative z-10 grid h-full grid-rows-[auto_1fr] px-[2.5vw] pb-[3vh] pt-[2.5vh]">
         {/* ── Encabezado ── */}
         <motion.header animate={{ opacity: cinematic ? 0 : 1 }} transition={{ duration: 1.2 }} className="grid grid-cols-[1fr_auto_1fr] items-start">
-          {brand ? <span /> : <HospitalLogo className="h-[7vh] justify-self-start" />}
+          <Logo className="justify-self-start text-[4vh]" />
           <div className="text-center">
-            {brand ? (
-              <p className="text-[1.7vh] uppercase tracking-[0.4em] text-gold-200/80">{brand.encabezado}</p>
-            ) : (
-              <BrandLine className="!text-[1.35vh]" />
-            )}
+            <p className="text-[1.7vh] uppercase tracking-[0.4em] text-gold-200/80">{brand.encabezado}</p>
             <h1 className="mt-[0.6vh] font-display text-[5.4vh] leading-none">
-              {brand ? (
-                <span className="text-gilded italic">{brand.titulo}</span>
-              ) : (
-                <>Conectar desde <span className="text-gilded italic">el Corazón</span></>
-              )}
+              <span className="text-gilded italic">{brand.titulo}</span>
             </h1>
-            <p className="mt-[0.8vh] text-[1.7vh] uppercase tracking-[0.4em] text-gold-200/70">{brand ? 'Muro del corazón' : CONTENT.subtitulo}</p>
+            <p className="mt-[0.8vh] text-[1.7vh] uppercase tracking-[0.4em] text-gold-200/70">Muro del corazón</p>
           </div>
           <div className="flex items-center gap-[1.4vh] justify-self-end pt-[1vh]">
             {!audioOn && !gate && (
@@ -225,25 +205,11 @@ export function AuditoriumPage() {
         <div className="grid min-h-0 grid-cols-[23vw_1fr_23vw] items-center gap-[2vw]">
           <motion.aside animate={{ opacity: cinematic ? 0 : 1, x: cinematic ? '-3vw' : 0 }} transition={{ duration: 1.2 }} className="flex flex-col gap-[3vh]">
             <span className="w-fit rounded-full bg-wine/80 px-[1.6vh] py-[0.6vh] text-[1.4vh] font-semibold uppercase tracking-[0.3em] text-ivory ring-1 ring-gold/40">
-              {brand ? 'Buenos deseos' : CONTENT.temporada}
+              Buenos deseos
             </span>
-            <p className="font-display text-[3.6vh] leading-[1.18] text-ivory/95">{state?.event.pregunta ?? CONTENT.pregunta}</p>
+            <p className="font-display text-[3.6vh] leading-[1.18] text-ivory/95">{state?.event.pregunta}</p>
             <span className="hairline-gold w-[60%]" />
-            <ul className={`space-y-[1.6vh] text-[1.8vh] text-ivory/75 ${brand ? 'hidden' : ''}`}>
-              <li className="flex items-start gap-[1.2vh]">
-                <HandHeart className="mt-[0.2vh] h-[2.4vh] w-[2.4vh] shrink-0 text-wine-400" />
-                <span>
-                  <strong className="font-display text-[2.4vh] font-medium text-ivory">Solidaridad.</strong> {CONTENT.valores[0].resumen}
-                </span>
-              </li>
-              <li className="flex items-start gap-[1.2vh]">
-                <HeartHandshake className="mt-[0.2vh] h-[2.4vh] w-[2.4vh] shrink-0 text-gold" />
-                <span>
-                  <strong className="font-display text-[2.4vh] font-medium text-ivory">Humanismo.</strong> {CONTENT.valores[1].resumen}
-                </span>
-              </li>
-            </ul>
-            <p className="text-[1.7vh] italic text-gold-200/80">{brand ? 'Escanea el código y pega tu Post-it en el corazón.' : CONTENT.lema}</p>
+            <p className="text-[1.7vh] italic text-gold-200/80">Escanea el código y pega tu Post-it en el corazón.</p>
           </motion.aside>
 
           <main className="relative h-full min-h-0">
@@ -263,7 +229,7 @@ export function AuditoriumPage() {
           </main>
 
           <motion.aside animate={{ opacity: cinematic ? 0 : 1, x: cinematic ? '3vw' : 0 }} transition={{ duration: 1.2 }} className="flex flex-col items-center gap-[4vh]">
-            <QrPanel codigo={codigo} caption={brand ? 'Escanea y deja tus buenos deseos' : undefined} />
+            <QrPanel codigo={codigo} />
             {state && (
               <div className="w-full text-center">
                 <p className="font-display text-[3.4vh] leading-tight">
@@ -314,7 +280,7 @@ export function AuditoriumPage() {
             exit={{ opacity: 0 }}
             transition={{ duration: 2 }}
           >
-            {brand ? 'Muchos deseos. Un solo corazón.' : 'Muchos gestos. Un solo corazón.'}
+            Muchos deseos. Un solo corazón.
           </motion.p>
         )}
       </AnimatePresence>
@@ -354,7 +320,7 @@ export function AuditoriumPage() {
         )}
       </AnimatePresence>
 
-      <AnimatePresence>{gate && <AudioGate key="gate" onStart={start} titulo={brand?.titulo} />}</AnimatePresence>
+      <AnimatePresence>{gate && <AudioGate key="gate" onStart={start} titulo={state ? brand.titulo : undefined} />}</AnimatePresence>
     </div>
   );
 }

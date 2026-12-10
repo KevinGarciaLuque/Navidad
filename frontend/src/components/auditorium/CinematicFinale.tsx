@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { detectTier } from '../../hooks/usePerformanceTier';
 import { useHeartPath } from '../../hooks/useHeartPath';
-import { CONTENT } from '../../lib/content';
 import { sound } from '../../lib/sound';
 import type { SlotRect } from '../heart/PostItHeart';
 
@@ -15,8 +14,7 @@ interface Brand {
 }
 
 interface Props {
-  /** Muro de una invitación: las escenas hablan de los festejados en vez de la campaña navideña. */
-  brand?: Brand | null;
+  brand: Brand;
   /** Duración total de la secuencia en ms (15 000 – 25 000 recomendado). */
   duration: number;
   /** Caja del corazón colectivo en la ventana y geometría de sus espacios. */
@@ -52,9 +50,9 @@ function burst(low: boolean, opts: confetti.Options = {}) {
  * Secuencia final:
  *  1. El último mensaje — latido del corazón completo.
  *  2. La unión — las notas se iluminan una a una, hilos dorados las conectan y se funden.
- *  3. Los valores — dos mitades luminosas (Solidaridad / Humanismo) se acercan y se unen.
+ *  3. La unión — dos mitades luminosas (Cariño / Alegría) se acercan y se unen.
  *  4. El corazón unido — gran corazón dorado latiendo, confeti y frases.
- *  5. La reflexión final — texto de la presentación y Filipenses 2:4.
+ *  5. El agradecimiento a los invitados.
  */
 export function CinematicFinale({ brand, duration, heartBox, slots, onGlow, onFuse, onFinished }: Props) {
   const [scene, setScene] = useState<FinaleScene>(1);
@@ -129,7 +127,7 @@ export function CinematicFinale({ brand, duration, heartBox, slots, onGlow, onFu
           <motion.div
             key="dark"
             className="absolute inset-0"
-            style={{ background: 'radial-gradient(ellipse at center, rgba(18,56,43,.92), rgba(4,18,14,.97) 60%, #020806)' }}
+            style={{ background: 'radial-gradient(ellipse at center, rgba(62,31,48,.92), rgba(18,8,14,.97) 60%, #080306)' }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 1.4 }}
@@ -138,9 +136,9 @@ export function CinematicFinale({ brand, duration, heartBox, slots, onGlow, onFu
       </AnimatePresence>
 
       <AnimatePresence mode="wait">
-        {scene === 3 && <ValuesScene key="s3" joined={joined} labels={brand ? ['CARIÑO', 'ALEGRÍA'] : ['SOLIDARIDAD', 'HUMANISMO']} />}
+        {scene === 3 && <ValuesScene key="s3" joined={joined} labels={['CARIÑO', 'ALEGRÍA']} />}
         {scene === 4 && <UnitedScene key="s4" brand={brand} />}
-        {scene === 5 && (brand ? <BrandScene key="s5" brand={brand} /> : <ReflectionScene key="s5" />)}
+        {scene === 5 && <BrandScene key="s5" brand={brand} />}
       </AnimatePresence>
     </div>
   );
@@ -301,7 +299,7 @@ function ValuesScene({ joined, labels }: { joined: boolean; labels: string[] }) 
 }
 
 /** Escena 4: el gran corazón unido, latiendo, con frases. */
-function UnitedScene({ brand }: { brand?: Brand | null }) {
+function UnitedScene({ brand }: { brand: Brand }) {
   const sparkles = useMemo(
     () => Array.from({ length: 26 }, () => ({ x: Math.random() * 100, y: Math.random() * 100, d: 1.5 + Math.random() * 2.5, delay: Math.random() * 3 })),
     [],
@@ -348,19 +346,19 @@ function UnitedScene({ brand }: { brand?: Brand | null }) {
         animate={{ opacity: 1, letterSpacing: '0.22em' }}
         transition={{ delay: 0.8, duration: 1.6 }}
       >
-        {brand ? brand.titulo.toUpperCase() : 'SOLIDARIDAD + HUMANISMO'}
+        {brand.titulo.toUpperCase()}
       </motion.p>
       <motion.p className="mt-[2vh] font-display text-[4.4vh] italic text-ivory" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.8, duration: 1.2 }}>
-        {brand ? 'Muchos deseos. Un solo corazón.' : 'Muchos gestos. Un solo corazón.'}
+        Muchos deseos. Un solo corazón.
       </motion.p>
       <motion.p className="mt-[1.2vh] text-[2.6vh] text-gold-200/90" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.8, duration: 1.2 }}>
-        {brand ? brand.encabezado : 'Esta Navidad, conectemos desde el corazón.'}
+        {brand.encabezado}
       </motion.p>
     </motion.div>
   );
 }
 
-/** Escena 5 de una invitación: agradecimiento. */
+/** Escena 5: agradecimiento. */
 function BrandScene({ brand }: { brand: Brand }) {
   return (
     <motion.div className="absolute inset-0 flex flex-col items-center justify-center px-[12vw] text-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.4 }}>
@@ -369,31 +367,6 @@ function BrandScene({ brand }: { brand: Brand }) {
       </motion.p>
       <motion.p className="text-gilded mt-[5vh] font-display text-[9vh] italic leading-tight" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6, duration: 1.6 }}>
         {brand.titulo}
-      </motion.p>
-    </motion.div>
-  );
-}
-
-/** Escena 5: la reflexión final. */
-function ReflectionScene() {
-  return (
-    <motion.div className="absolute inset-0 flex flex-col items-center justify-center px-[12vw] text-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.4 }}>
-      <motion.svg viewBox="0 0 24 22" className="mb-[4vh] h-[6vh] w-[6vh] text-gold" animate={{ scale: [1, 1.08, 1] }} transition={{ duration: 1.6, repeat: Infinity }} aria-hidden>
-        <path d={HEART_D} fill="currentColor" />
-      </motion.svg>
-      <motion.p className="font-display text-[4.3vh] leading-snug text-ivory" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 1.4 }}>
-        La <span className="text-wine-400">Solidaridad</span> se demuestra cuando extendemos nuestra mano;
-      </motion.p>
-      <motion.p className="mt-[1vh] font-display text-[4.3vh] leading-snug text-ivory" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.4, duration: 1.4 }}>
-        el <span className="text-gold-200">Humanismo</span>, cuando lo hacemos reconociendo el valor de la persona que tenemos enfrente.
-      </motion.p>
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 3.2, duration: 1.6 }} className="mt-[6vh]">
-        <span className="hairline-gold mx-auto block w-[30vh]" />
-        <p className="mt-[3vh] font-display text-[3.4vh] italic text-ivory/90">{CONTENT.versiculo.texto}</p>
-        <p className="mt-[1.4vh] text-[1.9vh] font-semibold uppercase tracking-[0.4em] text-gold">{CONTENT.versiculo.cita}</p>
-      </motion.div>
-      <motion.p className="absolute bottom-[10vh] text-[1.7vh] uppercase tracking-[0.35em] text-ivory/50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 4.6, duration: 1.4 }}>
-        {CONTENT.institucion} — {CONTENT.departamento}
       </motion.p>
     </motion.div>
   );

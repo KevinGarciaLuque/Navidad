@@ -1,15 +1,15 @@
-# Conectar desde el Corazón
+# Alavela
 
-**Hospital María · Departamento de TIC · Navidad 2026**
+**Invitaciones que cobran vida**
 
-Plataforma para la actividad navideña «Conectar desde el Corazón: Solidaridad y Humanismo».
-Cada participante escanea un código QR, escribe un pequeño gesto en un Post-it digital y lo ve
-volar en vivo hasta un gran corazón proyectado en el auditorio. Cuando el corazón se completa,
+Plataforma para crear invitaciones digitales de bodas, XV años, cumpleaños y otras celebraciones.
+Cada invitado puede escanear un código QR, escribir sus buenos deseos en un Post-it digital y verlo
+volar en vivo hasta un gran corazón proyectado en la fiesta. Cuando el corazón se completa,
 comienza una secuencia final cinematográfica.
 
 | Pieza | Tecnología | Carpeta |
 |---|---|---|
-| Sitio web: landing, formulario, auditorio y panel | React 19 · Vite · TypeScript · Tailwind CSS 4 · Motion · Howler | [`frontend/`](frontend/README.md) |
+| Sitio web: página principal, invitaciones, muro y panel | React 19 · Vite · TypeScript · Tailwind CSS 4 · Motion · Howler | [`frontend/`](frontend/README.md) |
 | API y tiempo real | Node · Express 5 · Socket.IO · JWT | [`backend/`](backend/README.md) |
 | Base de datos | MySQL 8+ (transacciones y bloqueos por evento) | `backend/database/` |
 
@@ -29,7 +29,7 @@ Las fotos y la música que suben los clientes se guardan en MySQL (tabla `archiv
 
 | Ruta | Quién la usa |
 |---|---|
-| `/` | Página institucional del evento |
+| `/` | Página principal de Alavela. El botón de contacto por WhatsApp se activa con `VITE_CONTACT_WHATSAPP` |
 | `/participar/:codigo` | Celulares de los participantes (desde el QR) |
 | `/auditorio/:codigo` | Pantalla del auditorio: corazón, QR, contador, llegadas y celebración |
 | `/i/:enlace` | Invitación que reciben los invitados |
@@ -45,7 +45,7 @@ Requisitos: Node 20 o superior y MySQL 8 o superior.
 cd backend
 cp .env.example .env              # completar DATABASE_URL, JWT_SECRET y ADMIN_*
 npm install
-npm run db:seed -- --demo         # tablas + administrador + evento de práctica NAVIDAD2026
+npm run db:seed -- --demo         # tablas + administrador + evento de práctica PRACTICA
 npm run dev
 
 # 2. Sitio (puerto 5173), en otra terminal
@@ -56,7 +56,7 @@ npm run dev
 
 - Abre `http://localhost:5173`. Para probar con un celular en el mismo Wi-Fi, abre `http://<IP-de-tu-PC>:5173`.
 - Panel: `http://localhost:5173/admin`, con `ADMIN_EMAIL` y `ADMIN_PASSWORD` del `.env`.
-- Auditorio de práctica: `http://localhost:5173/auditorio/NAVIDAD2026`.
+- Auditorio de práctica: `http://localhost:5173/auditorio/PRACTICA`.
 
 ## Pruebas
 

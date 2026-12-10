@@ -1,7 +1,7 @@
 /**
  * Datos iniciales:
  *   npm run db:seed                 → crea el administrador definido en .env
- *   npm run db:seed -- --demo       → además crea el evento de práctica NAVIDAD2026 (50 espacios)
+ *   npm run db:seed -- --demo       → además crea el evento de práctica PRACTICA (50 espacios)
  *   npm run db:seed -- --demo --mensajes=30 → y lo llena con 30 Post-it de prueba aprobados
  * Los datos de prueba solo deben usarse en ensayos, nunca en el evento real.
  */
@@ -46,14 +46,14 @@ async function main() {
   if (args.includes('--demo')) {
     let eventId: number;
     try {
-      eventId = await getEventIdByCode('NAVIDAD2026');
-      console.log('  Evento de práctica NAVIDAD2026 ya existe');
+      eventId = await getEventIdByCode('PRACTICA');
+      console.log('  Evento de práctica PRACTICA ya existe');
     } catch {
       const d = await createEvent(
         {
-          nombre: 'Conectar desde el Corazón — Navidad 2026',
-          descripcion: 'Actividad navideña del Departamento de TIC: Solidaridad y Humanismo.',
-          codigo: 'NAVIDAD2026',
+          nombre: 'Evento de práctica',
+          descripcion: 'Corazón de práctica con 50 espacios.',
+          codigo: 'PRACTICA',
           capacidad: 50,
           moderacion: true,
         },
@@ -61,7 +61,7 @@ async function main() {
       );
       eventId = d.event.id;
       await pool.execute("UPDATE eventos SET estado = 'activo' WHERE id = ?", [eventId]);
-      console.log('  ✓ Evento de práctica creado: NAVIDAD2026 (50 espacios, moderación activa)');
+      console.log('  ✓ Evento de práctica creado: PRACTICA (50 espacios, moderación activa)');
     }
     const n = Number(args.find((a) => a.startsWith('--mensajes='))?.split('=')[1] ?? 0);
     if (n > 0) {

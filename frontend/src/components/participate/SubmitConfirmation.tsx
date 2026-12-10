@@ -3,7 +3,6 @@ import { PenLine } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useEffect } from 'react';
 import { detectTier } from '../../hooks/usePerformanceTier';
-import { CONTENT } from '../../lib/content';
 import { useHeartPath } from '../../hooks/useHeartPath';
 import type { SubmitResult } from '../../lib/types';
 import { PostIt } from '../postit/PostIt';
@@ -12,11 +11,9 @@ interface Props {
   result: SubmitResult;
   moderation: boolean;
   onWriteAnother: () => void;
-  /** Muro de una invitación: cambia los textos de la campaña navideña. */
-  invitation?: boolean;
 }
 
-export function SubmitConfirmation({ result, moderation, onWriteAnother, invitation }: Props) {
+export function SubmitConfirmation({ result, moderation, onWriteAnother }: Props) {
   const path = useHeartPath(200);
   const pending = result.estado === 'pendiente';
 
@@ -99,7 +96,7 @@ export function SubmitConfirmation({ result, moderation, onWriteAnother, invitat
         transition={{ delay: 1.9, duration: 0.9 }}
         className="mt-6 font-display text-4xl leading-tight sm:text-5xl"
       >
-        {invitation ? '¡Gracias por tu mensaje!' : CONTENT.confirmacion.titulo}
+        ¡Gracias por tu mensaje!
       </motion.h2>
       <motion.p
         initial={{ opacity: 0 }}
@@ -107,11 +104,11 @@ export function SubmitConfirmation({ result, moderation, onWriteAnother, invitat
         transition={{ delay: 2.3, duration: 0.9 }}
         className="mt-4 text-lg italic text-gold-200"
       >
-        {invitation ? 'Tus buenos deseos ya son parte de esta celebración.' : CONTENT.confirmacion.texto}
+        Tus buenos deseos ya son parte de esta celebración.
       </motion.p>
       <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.7 }} className="mt-6 max-w-sm text-sm text-ivory/65">
         {pending && moderation
-          ? `Tu mensaje fue recibido y aparecerá en ${invitation ? 'el corazón' : 'la pantalla del auditorio'} en unos instantes.`
+          ? 'Tu mensaje fue recibido y aparecerá en el corazón en unos instantes.'
           : 'Tu Post-it ya forma parte del corazón colectivo.'}
       </motion.p>
       <motion.button

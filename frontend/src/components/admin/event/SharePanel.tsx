@@ -14,7 +14,7 @@ export function SharePanel({ invitation, codigo }: { invitation: Invitation; cod
   const [qr, setQr] = useState('');
 
   useEffect(() => {
-    QRCode.toDataURL(url, { width: 1200, margin: 2, errorCorrectionLevel: 'Q', color: { dark: '#081f19', light: '#ffffff' } })
+    QRCode.toDataURL(url, { width: 1200, margin: 2, errorCorrectionLevel: 'Q', color: { dark: '#1d0f17', light: '#ffffff' } })
       .then(setQr)
       .catch(() => setQr(''));
   }, [url]);

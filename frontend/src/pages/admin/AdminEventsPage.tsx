@@ -8,7 +8,6 @@ import { Action, Card, EventBadge, Field, Toggle } from '../../components/admin/
 import { adminApi } from '../../lib/adminApi';
 import { useAdminSession } from '../../lib/adminSession';
 import { EVENT_TYPES, type EventType } from '../../lib/invitation';
-import { CONTENT } from '../../lib/content';
 import { toast, toastError } from '../../lib/toast';
 import type { AdminEventSummary } from '../../lib/types';
 
@@ -124,8 +123,8 @@ export function AdminEventsPage() {
 
 function CreateEventDialog({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
-  const [nombre, setNombre] = useState('Conectar desde el Corazón — Navidad 2026');
-  const [pregunta, setPregunta] = useState<string>(CONTENT.pregunta);
+  const [nombre, setNombre] = useState('');
+  const [pregunta, setPregunta] = useState('¿Qué mensaje quieres dejar en nuestro corazón?');
   const [codigo, setCodigo] = useState('');
   const [capacidad, setCapacidad] = useState(50);
   const [moderacion, setModeracion] = useState(true);
@@ -206,7 +205,7 @@ function CreateEventDialog({ onClose }: { onClose: () => void }) {
                 value={codigo}
                 onChange={(e) => setCodigo(e.target.value.replace(/[^A-Za-z0-9-]/g, ''))}
                 maxLength={32}
-                placeholder="NAVIDAD2026"
+                placeholder="MIEVENTO"
               />
             </Field>
           </div>

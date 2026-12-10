@@ -105,7 +105,7 @@ function save(name, buf, peak = 0.85) {
   console.log(`  ✓ ${name} (${(data.length / 1024).toFixed(0)} KB)`);
 }
 
-// ── 1. Campana navideña suave (dos campanas en quinta) ──
+// ── 1. Campana suave (dos campanas en quinta) ──
 {
   const b = buffer(3.6);
   bell(b, 0, 1046.5, 0.3, 3.2); // Do6

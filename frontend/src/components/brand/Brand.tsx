@@ -1,20 +1,30 @@
-import logo from '../../assets/hospital-maria.png';
-import { CONTENT } from '../../lib/content';
+import { APP_NAME } from '../../lib/brand';
 
-/** Logo del Hospital María sobre una placa marfil (el logo original es a color sobre blanco). */
-export function HospitalLogo({ className = '' }: { className?: string }) {
+/** Mariposa del logotipo: dos alas simétricas en degradado dorado y rosa. */
+export function LogoMark({ className = '' }: { className?: string }) {
+  const wing = 'M31 33C27 17 12 6 5 11c-5 5-1 19 8 23-8 2-9 13-2 18 8 4 17-4 20-14z';
   return (
-    <div className={`inline-flex items-center rounded-2xl bg-ivory px-4 py-2.5 shadow-[0_10px_30px_-12px_rgba(0,0,0,.6)] ring-1 ring-gold/40 ${className}`}>
-      <img src={logo} alt="Hospital María — Especialidades Pediátricas" className="h-full w-auto object-contain" />
-    </div>
+    <svg viewBox="0 0 64 64" className={className} aria-hidden>
+      <defs>
+        <linearGradient id="alaGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#F6E39E" />
+          <stop offset="0.5" stopColor="#D4AF37" />
+          <stop offset="1" stopColor="#E5A0AE" />
+        </linearGradient>
+      </defs>
+      <path d={wing} fill="url(#alaGrad)" />
+      <path d={wing} fill="url(#alaGrad)" transform="matrix(-1 0 0 1 64 0)" />
+      <path d="M32 24v26M32 25c-1-6-4-10-8-12M32 25c1-6 4-10 8-12" stroke="#F6E39E" strokeWidth="2" strokeLinecap="round" fill="none" />
+    </svg>
   );
 }
 
-export function BrandLine({ className = '' }: { className?: string }) {
+export function Logo({ className = '' }: { className?: string }) {
   return (
-    <p className={`text-[0.7rem] font-semibold uppercase tracking-[0.32em] text-gold-200/80 ${className}`}>
-      {CONTENT.institucion} <span className="mx-2 text-gold/60">|</span> {CONTENT.departamento}
-    </p>
+    <span className={`inline-flex items-center gap-2.5 ${className}`}>
+      <LogoMark className="h-[1.15em] w-[1.15em]" />
+      <span className="text-gilded font-display italic leading-none">{APP_NAME}</span>
+    </span>
   );
 }
 

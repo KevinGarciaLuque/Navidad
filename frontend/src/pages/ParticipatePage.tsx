@@ -1,17 +1,16 @@
-import { Check, LoaderCircle, PauseCircle, Send, ShieldAlert, TriangleAlert, Wifi, WifiOff } from 'lucide-react';
+import { Check, LoaderCircle, PauseCircle, Send, TriangleAlert, Wifi, WifiOff } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
-import { ChristmasBackdrop } from '../components/ambient/ChristmasBackdrop';
-import { PineBranch } from '../components/ambient/PineBranch';
-import { BrandLine, HospitalLogo } from '../components/brand/Brand';
+import { Backdrop } from '../components/ambient/Backdrop';
+import { Logo } from '../components/brand/Brand';
 import { PostIt } from '../components/postit/PostIt';
 import { Button } from '../components/ui/Button';
 import { SubmitConfirmation } from '../components/participate/SubmitConfirmation';
 import { useEventChannel } from '../hooks/useEventChannel';
 import { ApiError, publicApi } from '../lib/api';
 import { COLOR_KEYS, POSTIT_COLORS, type PostitColor } from '../lib/colors';
-import { CONTENT } from '../lib/content';
+import { wallBrand } from '../lib/wall';
 import type { EventState, SubmitResult } from '../lib/types';
 import { uuid, visibleLength } from '../lib/uuid';
 
@@ -42,7 +41,7 @@ const CLOSED_COPY: Partial<Record<EventState, { title: string; text: string }>> 
   pausado: { title: 'Pausa breve', text: 'La recepción está en pausa por un momento. Tu mensaje se conserva; podrás enviarlo en cuanto se reanude.' },
   cerrado: { title: 'Recepción cerrada', text: 'La recepción de mensajes está cerrada en este momento.' },
   completado: { title: '¡El corazón está completo!', text: 'Todos los espacios ya tienen un mensaje. Gracias por tu intención de conectar.' },
-  finalizado: { title: 'La actividad finalizó', text: 'Gracias por ser parte de Conectar desde el Corazón.' },
+  finalizado: { title: 'La actividad finalizó', text: 'Gracias por ser parte de esta celebración.' },
 };
 
 export function ParticipatePage() {
@@ -63,7 +62,7 @@ export function ParticipatePage() {
   const [touched, setTouched] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  // Si el socket tarda (red del hospital), el estado inicial se pide también por HTTP.
+  // Si el socket tarda (red lenta), el estado inicial se pide también por HTTP.
   const [fallback, setFallback] = useState<typeof state>(null);
   useEffect(() => {
     publicApi
@@ -88,7 +87,8 @@ export function ParticipatePage() {
   const colorOk = !!draft.color && colores.includes(draft.color);
   const estado = live?.event.estado;
   const open = estado === 'activo';
-  const brand = live?.invitacion ?? null;
+  const brand = wallBrand(live);
+  const invitation = live?.invitacion;
   const canSend = nameOk && msgOk && colorOk && open && !sending;
 
   const update = (patch: Partial<Draft>) => {
@@ -135,36 +135,23 @@ export function ParticipatePage() {
 
   return (
     <div className="relative min-h-[100dvh]">
-      {!brand && (
-        <>
-          <ChristmasBackdrop intensity={0.7} />
-          <PineBranch seed={3} className="pointer-events-none absolute -left-16 -top-8 w-72 opacity-70 sm:w-96" />
-          <PineBranch seed={11} className="pointer-events-none absolute -right-16 -top-8 w-72 -scale-x-100 opacity-70 sm:w-96" />
-        </>
-      )}
+      <Backdrop />
 
       <div className="relative z-10 mx-auto flex min-h-[100dvh] max-w-xl flex-col px-4 pb-10 pt-6 sm:pt-10">
         <header className="flex flex-col items-center text-center">
-          {brand ? (
+          <Link to="/" aria-label="Ir a la página principal">
+            <Logo className="text-2xl" />
+          </Link>
+          {live && (
             <>
-              <p className="mt-2 text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-gold-200/80">{brand.encabezado}</p>
+              <p className="mt-4 text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-gold-200/80">{brand.encabezado}</p>
               <h1 className="text-gilded mt-3 font-display text-4xl italic leading-tight sm:text-5xl">{brand.titulo}</h1>
-              {brand.publicada && (
-                <Link to={`/i/${brand.slug}`} className="mt-3 text-sm text-ivory/70 underline underline-offset-4">
-                  Ver la invitación
-                </Link>
-              )}
             </>
-          ) : (
-            <>
-              <Link to="/" aria-label="Ir a la página principal">
-                <HospitalLogo className="h-11" />
-              </Link>
-              <BrandLine className="mt-4 !text-[0.62rem]" />
-              <h1 className="mt-3 font-display text-4xl leading-none sm:text-5xl">
-                Conectar desde <span className="text-gilded italic">el Corazón</span>
-              </h1>
-            </>
+          )}
+          {invitation?.publicada && (
+            <Link to={`/i/${invitation.slug}`} className="mt-3 text-sm text-ivory/70 underline underline-offset-4">
+              Ver la invitación
+            </Link>
           )}
           {live && (
             <div className="mt-4 flex items-center gap-3 text-xs text-ivory/60">
@@ -194,7 +181,7 @@ export function ParticipatePage() {
               <LoaderCircle className="h-8 w-8 animate-spin text-gold" />
             </motion.div>
           ) : sent ? (
-            <SubmitConfirmation key="ok" result={sent} onWriteAnother={writeAnother} moderation={live.event.moderacion} invitation={!!brand} />
+            <SubmitConfirmation key="ok" result={sent} onWriteAnother={writeAnother} moderation={live.event.moderacion} />
           ) : (
             <motion.form
               key="form"
@@ -207,7 +194,7 @@ export function ParticipatePage() {
               className="mt-7 flex flex-col gap-5"
             >
               <section className="glass rounded-3xl p-6 text-center">
-                <p className="text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-gold-200/80">{brand ? 'Tu mensaje' : 'Tu reflexión'}</p>
+                <p className="text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-gold-200/80">Tu mensaje</p>
                 <h2 className="mt-3 font-display text-[1.65rem] leading-tight sm:text-3xl">{live.event.pregunta}</h2>
               </section>
 
@@ -236,7 +223,7 @@ export function ParticipatePage() {
                 </Field>
 
                 <Field
-                  label={brand ? 'Tus buenos deseos' : 'Tu pequeño gesto'}
+                  label="Tus buenos deseos"
                   htmlFor="mensaje"
                   error={touched && !msgOk ? (length > max ? `Máximo ${max} caracteres.` : 'Escribe tu mensaje.') : undefined}
                   aside={
@@ -250,7 +237,7 @@ export function ParticipatePage() {
                     rows={3}
                     value={draft.mensaje}
                     onChange={(e) => update({ mensaje: e.target.value })}
-                    placeholder={brand ? 'Ej. ¡Que sean muy felices!' : 'Ej. Saludar con una sonrisa a cada persona que llega a mi oficina.'}
+                    placeholder="Ej. ¡Que sean muy felices!"
                     className="input resize-none leading-relaxed"
                     aria-invalid={touched && !msgOk}
                   />
@@ -310,11 +297,6 @@ export function ParticipatePage() {
                 </motion.div>
               </div>
 
-              <p className={`${brand ? 'hidden' : 'flex'} items-start gap-2 rounded-2xl bg-ivory/5 p-3 text-xs leading-relaxed text-ivory/65 ring-1 ring-ivory/10`}>
-                <ShieldAlert className="mt-px h-4 w-4 shrink-0 text-gold/80" />
-                {CONTENT.avisoPacientes}
-              </p>
-
               <AnimatePresence>
                 {error && (
                   <motion.p
@@ -345,7 +327,7 @@ export function ParticipatePage() {
         </AnimatePresence>
 
         <footer className="mt-auto pt-10 text-center text-[0.65rem] uppercase tracking-[0.25em] text-ivory/35">
-          {brand ? 'Conectar desde el Corazón' : `${CONTENT.institucion} · ${CONTENT.departamento} · ${CONTENT.temporada}`}
+          Hecho con Alavela
         </footer>
       </div>
     </div>

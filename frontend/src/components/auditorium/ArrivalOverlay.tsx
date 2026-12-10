@@ -50,7 +50,7 @@ export function ArrivalOverlay({ arrival, target }: Props) {
           <motion.div
             key={`veil-${arrival.message.id}`}
             className="pointer-events-none fixed inset-0 z-30"
-            style={{ background: 'radial-gradient(ellipse at center, rgba(4,18,14,.35), rgba(2,8,6,.82) 70%)' }}
+            style={{ background: 'radial-gradient(ellipse at center, rgba(18,8,14,.35), rgba(2,8,6,.82) 70%)' }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: arrival.flight / 1600 } }}

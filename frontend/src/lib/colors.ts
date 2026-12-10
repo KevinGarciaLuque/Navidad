@@ -16,9 +16,9 @@ export function colorHex(key: string): string {
 }
 
 export const BRAND = {
-  pine: '#12382B',
+  pine: '#3a1f2e',
   wine: '#8D2535',
   gold: '#D4AF37',
   ivory: '#FFF8E7',
-  forest: '#081F19',
+  forest: '#1d0f17',
 } as const;

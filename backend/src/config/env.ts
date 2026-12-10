@@ -8,7 +8,7 @@ const schema = z.object({
   JWT_SECRET: z.string().min(16, 'JWT_SECRET debe tener al menos 16 caracteres'),
   JWT_EXPIRES_IN: z.string().default('12h'),
   CORS_ORIGINS: z.string().default('http://localhost:5173'),
-  ADMIN_NAME: z.string().default('Administrador TIC'),
+  ADMIN_NAME: z.string().default('Administrador'),
   ADMIN_EMAIL: z.string().optional(),
   ADMIN_PASSWORD: z.string().optional(),
 });

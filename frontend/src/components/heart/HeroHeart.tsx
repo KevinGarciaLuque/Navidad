@@ -4,7 +4,7 @@ import { COLOR_KEYS } from '../../lib/colors';
 import { computeHeartLayout } from '../../lib/heart';
 import { PostIt } from '../postit/PostIt';
 
-const GESTOS = ['Escuchar', 'Ayudar', 'Sonreír', 'Agradecer', 'Compartir', 'Acompañar', 'Respetar', 'Servir'];
+const GESTOS = ['¡Felicidades!', 'Con amor', 'Sean felices', 'Te queremos', 'Bendiciones', '¡Vivan!', 'Un abrazo', 'Salud'];
 
 /** Corazón decorativo del hero: los Post-it llegan flotando y se ensamblan. */
 export function HeroHeart({ count = 44, className = '' }: { count?: number; className?: string }) {

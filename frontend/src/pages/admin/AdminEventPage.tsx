@@ -13,6 +13,7 @@ import { Action, Card, EventBadge } from '../../components/admin/ui';
 import { useAdminChannel } from '../../hooks/useAdminChannel';
 import { adminApi } from '../../lib/adminApi';
 import { ApiError } from '../../lib/api';
+import { APP_NAME } from '../../lib/brand';
 import type { Invitation } from '../../lib/invitation';
 import { toast } from '../../lib/toast';
 import type { AdminMessage, EventDetail, PublicMessage } from '../../lib/types';
@@ -82,7 +83,7 @@ export function AdminEventPage() {
     const p = detail?.stats.pendientes ?? 0;
     document.title = `${p ? `(${p}) ` : ''}${detail?.event.nombre ?? 'Evento'} · Panel`;
     return () => {
-      document.title = 'Conectar desde el Corazón';
+      document.title = APP_NAME;
     };
   }, [detail]);
 

@@ -298,7 +298,7 @@ function QrCard({ codigo }: { codigo: string }) {
   const url = participateUrl(codigo);
   const [svg, setSvg] = useState('');
   useEffect(() => {
-    QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#081f19', light: '#fff8e7' } }).then(setSvg);
+    QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#1d0f17', light: '#fff8e7' } }).then(setSvg);
   }, [url]);
 
   const downloadPng = async () => {
@@ -306,7 +306,7 @@ function QrCard({ codigo }: { codigo: string }) {
       width: 1600,
       margin: 2,
       errorCorrectionLevel: 'M',
-      color: { dark: '#081f19', light: '#ffffff' },
+      color: { dark: '#1d0f17', light: '#ffffff' },
     });
     downloadBlob(await (await fetch(dataUrl)).blob(), `qr-${codigo}.png`);
   };

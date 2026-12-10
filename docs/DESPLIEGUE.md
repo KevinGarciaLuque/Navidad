@@ -1,6 +1,6 @@
-# Guía de despliegue — Conectar desde el Corazón
+# Guía de despliegue — Alavela
 
-Hospital María · Departamento de TIC · Navidad 2026
+Invitaciones que cobran vida
 
 Esta guía publica la plataforma en Internet:
 
@@ -20,8 +20,7 @@ Tiempo estimado: 30–45 minutos la primera vez.
 1. **Cuentas:** GitHub, Railway y Vercel (Railway y Vercel pueden iniciar sesión con GitHub).
 2. **Subir el código a un repositorio privado de GitHub** con las carpetas `backend/` y `frontend/` en la raíz.
    - El archivo `.gitignore` ya excluye `.env`, `node_modules/` y `dist/`: **las contraseñas locales no se suben**. Antes del primer `git push`, revisa con `git status` que no aparezca ningún `.env`.
-   - `Conectar desde el Corazon.pptx` no es necesario para el sitio; súbelo solo si quieres conservarlo en el repositorio.
-3. **Prepara dos secretos** (guárdalos en el gestor de contraseñas del departamento):
+3. **Prepara dos secretos** (guárdalos en un gestor de contraseñas):
    - `JWT_SECRET`: 64 caracteres aleatorios. Puedes generarlo con
      `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
    - `ADMIN_PASSWORD`: contraseña del administrador, **mínimo 10 caracteres**. El panel no tiene opción para cambiarla después, así que elige una definitiva.
@@ -69,7 +68,7 @@ Tiempo estimado: 30–45 minutos la primera vez.
    ```
    ✓ migración aplicada: 001_esquema_inicial.sql
    ✓ Administrador inicial creado: <correo>
-   ❤  Conectar desde el Corazón — API escuchando en el puerto … (production)
+   ❤  Alavela — API escuchando en el puerto … (production)
    ```
    El administrador se crea **solo en el primer arranque**, cuando la base de datos no tiene usuarios.
 2. Abre `https://<tu-api>.up.railway.app/api/health`. Debe responder `{"ok":true,…}`.
@@ -102,7 +101,7 @@ En el servicio de la API, cambia `CORS_ORIGINS` por la URL de Vercel:
 CORS_ORIGINS=https://conectar-corazon.vercel.app
 ```
 
-- Varios dominios se separan con comas: `https://conectar-corazon.vercel.app,https://corazon.hospitalmaria.org`.
+- Varios dominios se separan con comas: `https://alavela.vercel.app,https://www.tu-dominio.com`.
 - Para permitir también las vistas previas de Vercel: `https://conectar-corazon-*.vercel.app`. El comodín solo cubre los subdominios de ese proyecto.
 
 Railway vuelve a desplegar al guardar.
@@ -111,11 +110,11 @@ Railway vuelve a desplegar al guardar.
 
 ## 4. Verificación después de publicar
 
-Recorre esta lista con un celular **conectado a datos móviles** (fuera de la red del hospital) y con otro **en el Wi-Fi del hospital**:
+Recorre esta lista con un celular **conectado a datos móviles** (fuera de la red del salón) y con otro **en el Wi-Fi del salón**:
 
 - [ ] `https://<sitio>/` carga la landing con el logo y las animaciones.
 - [ ] `https://<sitio>/admin/login` permite entrar con `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
-- [ ] Crear el evento real en el panel (por ejemplo, código `NAVIDAD2026`, capacidad estimada, moderación según se decida). Pulsar **Abrir recepción**.
+- [ ] Crear el evento real en el panel (por ejemplo, código `BODA-ANA-LUIS`, capacidad estimada, moderación según se decida). Pulsar **Abrir recepción**.
 - [ ] En la tarjeta **Código QR**, el enlace empieza por la URL pública (no `localhost`). Descargar el QR en PNG o SVG para imprimir.
 - [ ] Abrir **Abrir auditorio** en el equipo del auditorio, pulsar **Activar sonido y comenzar** y la tecla **F** (pantalla completa).
 - [ ] Escanear el QR con ambos celulares, enviar un Post-it de prueba y verlo volar al corazón. Con moderación activa, primero aprobarlo en la pestaña **Mensajes**.
@@ -156,7 +155,7 @@ Las 10 verificaciones pasaron: presencia correcta, 8 de 8 duplicados detectados,
 
 **Límites que conviene conocer:**
 
-- Se aceptan **150 envíos por minuto por dirección IP**. Todos los celulares del Wi-Fi del hospital suelen salir a Internet con la misma IP pública, así que ese es el techo de envíos por minuto en el auditorio, con holgura para 100 personas. Por eso la prueba acepta como máximo 120 participantes por ejecución desde un mismo equipo. Para cambiar el límite, edita `submitLimiter` en `backend/src/middlewares/rateLimit.ts`.
+- Se aceptan **150 envíos por minuto por dirección IP**. Todos los celulares del Wi-Fi del salón suelen salir a Internet con la misma IP pública, así que ese es el techo de envíos por minuto en el auditorio, con holgura para 100 personas. Por eso la prueba acepta como máximo 120 participantes por ejecución desde un mismo equipo. Para cambiar el límite, edita `submitLimiter` en `backend/src/middlewares/rateLimit.ts`.
 - No ejecutes la prueba de carga contra producción **durante** el evento.
 
 ---
@@ -173,7 +172,7 @@ Las 10 verificaciones pasaron: presencia correcta, 8 de 8 duplicados detectados,
 
 **Moderador** (en otro equipo o tableta)
 
-- Panel abierto en la pestaña **Mensajes**. El título de la pestaña del navegador muestra los pendientes, por ejemplo `(3) Conectar desde el Corazón…`.
+- Panel abierto en la pestaña **Mensajes**. El título de la pestaña del navegador muestra los pendientes, por ejemplo `(3) Alavela…`.
 - Si el corazón se llena antes de tiempo, usa **Control → Capacidad** para agregar espacios en vivo. Las notas se reorganizan sin perderse.
 
 **Al cerrar la actividad**

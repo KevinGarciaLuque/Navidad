@@ -1,5 +1,5 @@
 /**
- * Prueba de carga de «Conectar desde el Corazón».
+ * Prueba de carga de Alavela.
  *
  * Simula el auditorio real: pantallas y celulares conectados en tiempo real que envían
  * Post-it al mismo tiempo, reenvíos duplicados (doble toque / red inestable), un cambio

@@ -7,7 +7,7 @@ import { createEvent } from '../src/services/eventService.js';
 import { submitMessage } from '../src/services/messageService.js';
 import type { PostitColor } from '../src/config/constants.js';
 
-export const ADMIN = { correo: 'pruebas@hospitalmaria.local', password: 'ClaveDePrueba2026!' };
+export const ADMIN = { correo: 'pruebas@alavela.local', password: 'ClaveDePrueba2026!' };
 
 let adminId: number | null = null;
 export async function getAdmin() {
