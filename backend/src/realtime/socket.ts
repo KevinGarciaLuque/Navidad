@@ -3,6 +3,7 @@ import { Server, type Socket } from 'socket.io';
 import { corsOriginCallback } from '../config/cors.js';
 import { verifyToken } from '../services/authService.js';
 import { getEventIdByCode, getEventRow, getPublicState } from '../services/eventService.js';
+import { assertEventAccess, assertEventAvailable, resolveTenant } from '../services/tenantService.js';
 import { attachIo, emitAdmin, rooms } from './notifier.js';
 
 type Role = 'pantalla' | 'participante' | 'admin';
@@ -38,6 +39,7 @@ export function initSocket(httpServer: HttpServer): Server {
         const { codigo, rol } = (payload ?? {}) as { codigo?: unknown; rol?: unknown };
         if (typeof codigo !== 'string' || !/^[A-Za-z0-9-]{4,32}$/.test(codigo)) throw new Error('INVALID_CODE');
         const role: Role = rol === 'pantalla' ? 'pantalla' : 'participante';
+        await assertEventAvailable(codigo.toUpperCase());
         const eventId = await getEventIdByCode(codigo.toUpperCase());
         leaveCurrent(socket);
         socket.data.eventId = eventId;
@@ -56,6 +58,7 @@ export function initSocket(httpServer: HttpServer): Server {
       try {
         const eventId = Number((payload as { eventId?: unknown })?.eventId);
         if (!Number.isInteger(eventId) || eventId <= 0) throw new Error('INVALID');
+        await assertEventAccess(eventId, await resolveTenant(socket.data.user.id));
         await getEventRow(eventId);
         leaveCurrent(socket);
         socket.data.eventId = eventId;

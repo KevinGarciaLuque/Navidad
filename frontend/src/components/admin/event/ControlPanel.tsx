@@ -413,7 +413,12 @@ function HeartPngButton({ detail, messages, label = 'PNG' }: { detail: EventDeta
   const run = async () => {
     setBusy(true);
     try {
-      const blob = await renderHeartPng({ capacidad: detail.event.capacidad, messages, nombre: detail.event.nombre });
+      const blob = await renderHeartPng({
+        capacidad: detail.event.capacidad,
+        messages,
+        nombre: detail.event.nombre,
+        brand: detail.invitacion,
+      });
       downloadBlob(blob, `corazon-${detail.event.codigo}.png`);
       toast('Imagen del corazón descargada');
     } catch (err) {

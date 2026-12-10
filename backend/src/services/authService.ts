@@ -5,20 +5,24 @@ import { env } from '../config/env.js';
 import { pool } from '../db/pool.js';
 import { AppError } from '../utils/AppError.js';
 import { audit } from './auditService.js';
+import { resolveTenant } from './tenantService.js';
 
 export interface AuthUser {
   id: number;
   nombre: string;
   correo: string;
-  rol: 'admin' | 'moderador';
+  rol: Role;
 }
+
+export type Role = 'admin' | 'moderador' | 'cliente';
 
 interface UserRow extends RowDataPacket {
   id: number;
   nombre: string;
   correo: string;
   password_hash: string;
-  rol: 'admin' | 'moderador';
+  rol: Role;
+  cliente_id: number | null;
   estado: 'activo' | 'inactivo';
 }
 
@@ -33,10 +37,12 @@ export async function login(correo: string, password: string, ip?: string) {
     await audit(user?.id ?? null, null, 'login_fallido', { correo, ip });
     throw new AppError(401, 'INVALID_CREDENTIALS', 'Correo o contraseña incorrectos');
   }
+  // Rechaza desde el inicio a un cliente suspendido o vencido.
+  const { clienteId } = await resolveTenant(user.id);
   const authUser: AuthUser = { id: user.id, nombre: user.nombre, correo: user.correo, rol: user.rol };
   const token = signToken(authUser);
   await audit(user.id, null, 'login', { ip });
-  return { token, user: authUser };
+  return { token, user: { ...authUser, clienteId } };
 }
 
 export function signToken(user: AuthUser): string {
@@ -56,7 +62,7 @@ export function verifyToken(token: string): AuthUser {
   }
 }
 
-export async function createUser(nombre: string, correo: string, password: string, rol: 'admin' | 'moderador' = 'admin') {
+export async function createUser(nombre: string, correo: string, password: string, rol: Role = 'admin') {
   const hash = await bcrypt.hash(password, 12);
   const [res] = await pool.execute<import('mysql2').ResultSetHeader>(
     'INSERT INTO usuarios (nombre, correo, password_hash, rol) VALUES (?, ?, ?, ?)',

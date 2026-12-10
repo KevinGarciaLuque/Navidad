@@ -88,6 +88,7 @@ export function ParticipatePage() {
   const colorOk = !!draft.color && colores.includes(draft.color);
   const estado = live?.event.estado;
   const open = estado === 'activo';
+  const brand = live?.invitacion ?? null;
   const canSend = nameOk && msgOk && colorOk && open && !sending;
 
   const update = (patch: Partial<Draft>) => {
@@ -134,19 +135,37 @@ export function ParticipatePage() {
 
   return (
     <div className="relative min-h-[100dvh]">
-      <ChristmasBackdrop intensity={0.7} />
-      <PineBranch seed={3} className="pointer-events-none absolute -left-16 -top-8 w-72 opacity-70 sm:w-96" />
-      <PineBranch seed={11} className="pointer-events-none absolute -right-16 -top-8 w-72 -scale-x-100 opacity-70 sm:w-96" />
+      {!brand && (
+        <>
+          <ChristmasBackdrop intensity={0.7} />
+          <PineBranch seed={3} className="pointer-events-none absolute -left-16 -top-8 w-72 opacity-70 sm:w-96" />
+          <PineBranch seed={11} className="pointer-events-none absolute -right-16 -top-8 w-72 -scale-x-100 opacity-70 sm:w-96" />
+        </>
+      )}
 
       <div className="relative z-10 mx-auto flex min-h-[100dvh] max-w-xl flex-col px-4 pb-10 pt-6 sm:pt-10">
         <header className="flex flex-col items-center text-center">
-          <Link to="/" aria-label="Ir a la página principal">
-            <HospitalLogo className="h-11" />
-          </Link>
-          <BrandLine className="mt-4 !text-[0.62rem]" />
-          <h1 className="mt-3 font-display text-4xl leading-none sm:text-5xl">
-            Conectar desde <span className="text-gilded italic">el Corazón</span>
-          </h1>
+          {brand ? (
+            <>
+              <p className="mt-2 text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-gold-200/80">{brand.encabezado}</p>
+              <h1 className="text-gilded mt-3 font-display text-4xl italic leading-tight sm:text-5xl">{brand.titulo}</h1>
+              {brand.publicada && (
+                <Link to={`/i/${brand.slug}`} className="mt-3 text-sm text-ivory/70 underline underline-offset-4">
+                  Ver la invitación
+                </Link>
+              )}
+            </>
+          ) : (
+            <>
+              <Link to="/" aria-label="Ir a la página principal">
+                <HospitalLogo className="h-11" />
+              </Link>
+              <BrandLine className="mt-4 !text-[0.62rem]" />
+              <h1 className="mt-3 font-display text-4xl leading-none sm:text-5xl">
+                Conectar desde <span className="text-gilded italic">el Corazón</span>
+              </h1>
+            </>
+          )}
           {live && (
             <div className="mt-4 flex items-center gap-3 text-xs text-ivory/60">
               <span className="inline-flex items-center gap-1.5">
@@ -175,7 +194,7 @@ export function ParticipatePage() {
               <LoaderCircle className="h-8 w-8 animate-spin text-gold" />
             </motion.div>
           ) : sent ? (
-            <SubmitConfirmation key="ok" result={sent} onWriteAnother={writeAnother} moderation={live.event.moderacion} />
+            <SubmitConfirmation key="ok" result={sent} onWriteAnother={writeAnother} moderation={live.event.moderacion} invitation={!!brand} />
           ) : (
             <motion.form
               key="form"
@@ -188,7 +207,7 @@ export function ParticipatePage() {
               className="mt-7 flex flex-col gap-5"
             >
               <section className="glass rounded-3xl p-6 text-center">
-                <p className="text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-gold-200/80">Tu reflexión</p>
+                <p className="text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-gold-200/80">{brand ? 'Tu mensaje' : 'Tu reflexión'}</p>
                 <h2 className="mt-3 font-display text-[1.65rem] leading-tight sm:text-3xl">{live.event.pregunta}</h2>
               </section>
 
@@ -217,7 +236,7 @@ export function ParticipatePage() {
                 </Field>
 
                 <Field
-                  label="Tu pequeño gesto"
+                  label={brand ? 'Tus buenos deseos' : 'Tu pequeño gesto'}
                   htmlFor="mensaje"
                   error={touched && !msgOk ? (length > max ? `Máximo ${max} caracteres.` : 'Escribe tu mensaje.') : undefined}
                   aside={
@@ -231,7 +250,7 @@ export function ParticipatePage() {
                     rows={3}
                     value={draft.mensaje}
                     onChange={(e) => update({ mensaje: e.target.value })}
-                    placeholder="Ej. Saludar con una sonrisa a cada persona que llega a mi oficina."
+                    placeholder={brand ? 'Ej. ¡Que sean muy felices!' : 'Ej. Saludar con una sonrisa a cada persona que llega a mi oficina.'}
                     className="input resize-none leading-relaxed"
                     aria-invalid={touched && !msgOk}
                   />
@@ -285,13 +304,13 @@ export function ParticipatePage() {
                     color={draft.color || 'amarillo'}
                     mensaje={draft.mensaje}
                     nombre={draft.nombre}
-                    placeholder="Tu pequeño gesto aparecerá aquí…"
+                    placeholder="Tu mensaje aparecerá aquí…"
                     className={`w-full transition-opacity ${draft.color ? '' : 'opacity-70'}`}
                   />
                 </motion.div>
               </div>
 
-              <p className="flex items-start gap-2 rounded-2xl bg-ivory/5 p-3 text-xs leading-relaxed text-ivory/65 ring-1 ring-ivory/10">
+              <p className={`${brand ? 'hidden' : 'flex'} items-start gap-2 rounded-2xl bg-ivory/5 p-3 text-xs leading-relaxed text-ivory/65 ring-1 ring-ivory/10`}>
                 <ShieldAlert className="mt-px h-4 w-4 shrink-0 text-gold/80" />
                 {CONTENT.avisoPacientes}
               </p>
@@ -326,7 +345,7 @@ export function ParticipatePage() {
         </AnimatePresence>
 
         <footer className="mt-auto pt-10 text-center text-[0.65rem] uppercase tracking-[0.25em] text-ivory/35">
-          {CONTENT.institucion} · {CONTENT.departamento} · {CONTENT.temporada}
+          {brand ? 'Conectar desde el Corazón' : `${CONTENT.institucion} · ${CONTENT.departamento} · ${CONTENT.temporada}`}
         </footer>
       </div>
     </div>

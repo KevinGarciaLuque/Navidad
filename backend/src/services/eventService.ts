@@ -123,6 +123,9 @@ export async function getCurrentEvent() {
   const [rows] = await pool.query<EventRow[]>(
     `SELECT * FROM eventos
       WHERE estado IN ('activo','pausado','completado','cerrado')
+        -- La página principal es del dueño de la plataforma: no muestra eventos de clientes ni invitaciones.
+        AND cliente_id IS NULL
+        AND NOT EXISTS (SELECT 1 FROM invitaciones i WHERE i.evento_id = eventos.id)
       ORDER BY FIELD(estado,'activo','pausado','completado','cerrado'), updated_at DESC LIMIT 1`,
   );
   return rows[0] ? toPublicEvent(rows[0]) : null;
@@ -204,17 +207,37 @@ export async function evaluateCompletion(conn: PoolConnection, ev: EventRow, apr
 
 // ───────────────────────── Estado público ─────────────────────────
 
+/** Datos con los que el muro y la pantalla grande se visten como la invitación. */
+async function getWallBrand(eventId: number) {
+  const [rows] = await pool.execute<RowDataPacket[]>(
+    'SELECT slug, publicada, contenido FROM invitaciones WHERE evento_id = ?',
+    [eventId],
+  );
+  const r = rows[0];
+  if (!r) return null;
+  const c = typeof r.contenido === 'string' ? JSON.parse(r.contenido) : r.contenido;
+  return {
+    slug: r.slug as string,
+    publicada: !!r.publicada,
+    tema: c.tema as string,
+    titulo: c.titulo as string,
+    encabezado: c.encabezado as string,
+  };
+}
+
 export async function getPublicState(eventId: number) {
   const ev = await getEventRow(eventId);
-  const [config, stats, [msgs]] = await Promise.all([
+  const [config, stats, [msgs], invitacion] = await Promise.all([
     getConfigRow(eventId),
     getStats(eventId, ev.capacidad),
     pool.execute<MessageRow[]>(
       "SELECT * FROM mensajes WHERE evento_id = ? AND estado = 'aprobado' ORDER BY posicion",
       [eventId],
     ),
+    getWallBrand(eventId),
   ]);
   return {
+    invitacion,
     event: toPublicEvent(ev),
     config: toConfig(config),
     messages: msgs.map(toPublicMessage),
@@ -243,13 +266,24 @@ export interface EventInput {
   moderacion?: boolean;
 }
 
-export async function createEvent(input: EventInput, userId: number) {
+/** Respeta el número de eventos contratado. Bloquea al cliente para que no se exceda con envíos simultáneos. */
+async function assertQuota(conn: PoolConnection, clienteId: number) {
+  const [clients] = await conn.execute<RowDataPacket[]>('SELECT max_eventos FROM clientes WHERE id = ? FOR UPDATE', [clienteId]);
+  if (!clients[0]) throw notFound('Cliente');
+  const [rows] = await conn.execute<RowDataPacket[]>('SELECT COUNT(*) AS n FROM eventos WHERE cliente_id = ? FOR UPDATE', [clienteId]);
+  if (Number(rows[0].n) >= clients[0].max_eventos) {
+    throw conflict('EVENT_LIMIT', `Tu plan permite ${clients[0].max_eventos} evento(s). Comunícate con el proveedor para ampliarlo.`);
+  }
+}
+
+export async function createEvent(input: EventInput, userId: number, clienteId: number | null = null) {
   const codigo = input.codigo?.toUpperCase() ?? randomCode(6);
   const eventId = await withTransaction(async (conn) => {
+    if (clienteId !== null) await assertQuota(conn, clienteId);
     try {
       const [res] = await conn.execute<ResultSetHeader>(
-        `INSERT INTO eventos (nombre, descripcion, pregunta, codigo_acceso, capacidad, moderacion_activa, created_by)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO eventos (nombre, descripcion, pregunta, codigo_acceso, capacidad, moderacion_activa, created_by, cliente_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           input.nombre,
           input.descripcion ?? null,
@@ -258,6 +292,7 @@ export async function createEvent(input: EventInput, userId: number) {
           input.capacidad,
           input.moderacion === false ? 0 : 1,
           userId,
+          clienteId,
         ],
       );
       await conn.execute('INSERT INTO configuraciones_evento (evento_id, colores) VALUES (?, ?)', [
@@ -276,17 +311,25 @@ export async function createEvent(input: EventInput, userId: number) {
   return getEventDetail(eventId);
 }
 
-export async function listEvents() {
+export async function listEvents(clienteId: number | null = null) {
   const [rows] = await pool.query<RowDataPacket[]>(
-    `SELECT e.*,
+    `SELECT e.*, i.slug, i.tipo, c.nombre AS cliente,
             SUM(m.estado = 'aprobado')  AS aprobados,
             SUM(m.estado = 'pendiente') AS pendientes,
             COUNT(m.id)                 AS recibidos
-       FROM eventos e LEFT JOIN mensajes m ON m.evento_id = e.id
-      GROUP BY e.id ORDER BY e.created_at DESC`,
+       FROM eventos e
+       LEFT JOIN mensajes m ON m.evento_id = e.id
+       LEFT JOIN invitaciones i ON i.evento_id = e.id
+       LEFT JOIN clientes c ON c.id = e.cliente_id
+      ${clienteId === null ? '' : 'WHERE e.cliente_id = ?'}
+      GROUP BY e.id, i.slug, i.tipo, c.nombre ORDER BY e.created_at DESC, e.id DESC`,
+    clienteId === null ? [] : [clienteId],
   );
   return rows.map((r) => ({
     ...toPublicEvent(r as EventRow),
+    slug: r.slug as string | null,
+    tipo: r.tipo as string | null,
+    cliente: r.cliente as string | null,
     aprobados: Number(r.aprobados ?? 0),
     pendientes: Number(r.pendientes ?? 0),
     recibidos: Number(r.recibidos ?? 0),
@@ -297,8 +340,13 @@ export async function listEvents() {
 
 export async function getEventDetail(eventId: number) {
   const ev = await getEventRow(eventId);
-  const [config, stats] = await Promise.all([getConfigRow(eventId), getStats(eventId, ev.capacidad)]);
+  const [config, stats, invitacion] = await Promise.all([
+    getConfigRow(eventId),
+    getStats(eventId, ev.capacidad),
+    getWallBrand(eventId),
+  ]);
   return {
+    invitacion,
     event: { ...toPublicEvent(ev), createdAt: ev.created_at, updatedAt: ev.updated_at },
     config: toConfig(config),
     stats,

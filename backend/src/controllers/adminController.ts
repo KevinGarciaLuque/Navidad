@@ -8,12 +8,12 @@ import { getPresence } from '../realtime/socket.js';
 const id = (req: Request) => Number(req.params.id);
 const uid = (req: Request) => req.user!.id;
 
-export async function list(_req: Request, res: Response) {
-  res.json({ events: await events.listEvents() });
+export async function list(req: Request, res: Response) {
+  res.json({ events: await events.listEvents(req.tenant!.clienteId) });
 }
 
 export async function create(req: Request, res: Response) {
-  res.status(201).json(await events.createEvent(req.body, uid(req)));
+  res.status(201).json(await events.createEvent(req.body, uid(req), req.tenant!.clienteId));
 }
 
 export async function detail(req: Request, res: Response) {

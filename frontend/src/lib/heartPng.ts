@@ -9,7 +9,15 @@ import type { PublicMessage } from './types';
  * y no depende del tamaño de la ventana del administrador.
  */
 export async function renderHeartPng(
-  opts: { capacidad: number; messages: PublicMessage[]; nombre: string; size?: number; withText?: boolean },
+  opts: {
+    capacidad: number;
+    messages: PublicMessage[];
+    nombre: string;
+    size?: number;
+    withText?: boolean;
+    /** Para el muro de una invitación: reemplaza los textos navideños. */
+    brand?: { titulo: string; encabezado: string } | null;
+  },
 ): Promise<Blob> {
   const W = opts.size ?? 3000;
   const H = Math.round(W * 1.12);
@@ -43,15 +51,20 @@ export async function renderHeartPng(
   ctx.fillStyle = 'rgba(241,220,154,.8)';
   ctx.font = `600 ${W * 0.0125}px "Manrope Variable", sans-serif`;
   ctx.letterSpacing = `${W * 0.004}px`;
-  ctx.fillText(`${CONTENT.institucion.toUpperCase()}  ·  ${CONTENT.departamento.toUpperCase()}`, W / 2, H * 0.055);
+  const { brand } = opts;
+  ctx.fillText(brand ? brand.encabezado.toUpperCase() : `${CONTENT.institucion.toUpperCase()}  ·  ${CONTENT.departamento.toUpperCase()}`, W / 2, H * 0.055);
   ctx.letterSpacing = '0px';
   ctx.fillStyle = '#fff8e7';
   ctx.font = `500 ${W * 0.048}px "Cormorant Garamond", serif`;
-  ctx.fillText(CONTENT.titulo, W / 2, H * 0.105);
+  ctx.fillText(brand?.titulo ?? CONTENT.titulo, W / 2, H * 0.105);
   ctx.fillStyle = 'rgba(255,248,231,.6)';
   ctx.font = `italic 500 ${W * 0.019}px "Cormorant Garamond", serif`;
   // Subtítulo: el nombre del evento, salvo que repita el título.
-  const sub = opts.nombre.toLowerCase().includes(CONTENT.titulo.toLowerCase()) ? CONTENT.subtitulo : opts.nombre;
+  const sub = brand
+    ? 'Con todos nuestros buenos deseos'
+    : opts.nombre.toLowerCase().includes(CONTENT.titulo.toLowerCase())
+      ? CONTENT.subtitulo
+      : opts.nombre;
   ctx.fillText(sub, W / 2, H * 0.135);
 
   // Corazón.
@@ -98,10 +111,10 @@ export async function renderHeartPng(
   ctx.textAlign = 'center';
   ctx.fillStyle = '#f1dc9a';
   ctx.font = `italic 500 ${W * 0.026}px "Cormorant Garamond", serif`;
-  ctx.fillText('Muchos gestos. Un solo corazón.', W / 2, H * 0.935);
+  ctx.fillText(brand ? 'Muchos deseos. Un solo corazón.' : 'Muchos gestos. Un solo corazón.', W / 2, H * 0.935);
   ctx.fillStyle = 'rgba(255,248,231,.5)';
   ctx.font = `500 ${W * 0.011}px "Manrope Variable", sans-serif`;
-  ctx.fillText(`${opts.messages.length} mensajes · ${CONTENT.temporada}`, W / 2, H * 0.965);
+  ctx.fillText(`${opts.messages.length} mensajes${brand ? '' : ` · ${CONTENT.temporada}`}`, W / 2, H * 0.965);
 
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('No se pudo generar la imagen'))), 'image/png'),

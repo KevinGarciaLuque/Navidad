@@ -13,6 +13,18 @@ comienza una secuencia final cinematográfica.
 | API y tiempo real | Node · Express 5 · Socket.IO · JWT | [`backend/`](backend/README.md) |
 | Base de datos | MySQL 8+ (transacciones y bloqueos por evento) | `backend/database/` |
 
+## Invitaciones (multi-cliente)
+
+El mismo sistema se renta a terceros para invitaciones de bodas, XV años, cumpleaños y otros eventos.
+
+- **Dueño de la plataforma** (el administrador inicial): en `/admin/clientes` crea clientes, define cuántos eventos incluye su plan, hasta cuándo tienen acceso, y puede suspenderlos.
+- **Cliente:** entra en `/admin`, crea su invitación, enciende los módulos que quiera, publica y comparte por WhatsApp o QR. Solo ve sus propios eventos.
+- **Invitado:** abre `/i/<enlace>` sin registrarse, confirma asistencia y deja un Post-it en el muro del corazón.
+
+Módulos: sobre animado, cuenta regresiva, detalles, itinerario, mapa, video, galería tipo historias, música, Spotify, confirmación de asistencia, muro del corazón, datos bancarios y WhatsApp. Diseños: Mariposa marfil, Rosa y oro, Noche dorada, Jardín y Fiesta.
+
+Las fotos y la música que suben los clientes se guardan en MySQL (tabla `archivos`, máximo 60 MB por evento). Si el negocio crece, conviene moverlas a un almacenamiento de archivos.
+
 ## Rutas del sitio
 
 | Ruta | Quién la usa |
@@ -20,7 +32,9 @@ comienza una secuencia final cinematográfica.
 | `/` | Página institucional del evento |
 | `/participar/:codigo` | Celulares de los participantes (desde el QR) |
 | `/auditorio/:codigo` | Pantalla del auditorio: corazón, QR, contador, llegadas y celebración |
-| `/admin/login`, `/admin` | Panel administrativo: eventos, moderación, capacidad, sonido, QR y exportaciones |
+| `/i/:enlace` | Invitación que reciben los invitados |
+| `/admin/login`, `/admin` | Panel: eventos, invitaciones, moderación, capacidad, sonido, QR y exportaciones |
+| `/admin/clientes` | Clientes y planes (solo el dueño de la plataforma) |
 
 ## Puesta en marcha local
 
@@ -47,7 +61,7 @@ npm run dev
 ## Pruebas
 
 ```bash
-cd backend  && npm test           # 33 pruebas: concurrencia, API y tiempo real (base de datos aparte)
+cd backend  && npm test           # 62 pruebas: concurrencia, API, tiempo real y separación entre clientes
 cd frontend && npm test           # 17 pruebas del algoritmo del corazón
 cd backend  && npm run load-test  # carga: 100 celulares + 2 pantallas (servidor encendido)
 ```

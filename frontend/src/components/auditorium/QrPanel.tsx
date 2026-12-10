@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { participateUrl } from '../../lib/config';
 
 /** Código QR grande y de alto contraste para escanear desde cualquier punto del auditorio. */
-export function QrPanel({ codigo, className = '' }: { codigo: string; className?: string }) {
+export function QrPanel({ codigo, className = '', caption = 'Escanea y comparte tu pequeño gesto' }: { codigo: string; className?: string; caption?: string }) {
   const url = participateUrl(codigo);
   const [svg, setSvg] = useState('');
   useEffect(() => {
@@ -20,7 +20,7 @@ export function QrPanel({ codigo, className = '' }: { codigo: string; className?
         <div className="h-[24vh] w-[24vh] [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
       </div>
       <p className="mt-[1.8vh] flex items-center gap-[0.8vh] text-[1.9vh] font-semibold text-ivory">
-        <QrCode className="h-[2.2vh] w-[2.2vh] text-gold" /> Escanea y comparte tu pequeño gesto
+        <QrCode className="h-[2.2vh] w-[2.2vh] text-gold" /> {caption}
       </p>
       <p className="mt-[0.6vh] break-all text-center text-[1.45vh] text-ivory/55">{url.replace(/^https?:\/\//, '')}</p>
     </div>

@@ -9,6 +9,7 @@ import { AudioGate } from '../components/auditorium/AudioGate';
 import { CinematicFinale } from '../components/auditorium/CinematicFinale';
 import { FullscreenButton, toggleFullscreen } from '../components/auditorium/FullscreenButton';
 import { QrPanel } from '../components/auditorium/QrPanel';
+import { Particles } from '../components/invitation/Decor';
 import { BrandLine, HospitalLogo } from '../components/brand/Brand';
 import { PostItHeart, type SlotRect } from '../components/heart/PostItHeart';
 import { PostIt } from '../components/postit/PostIt';
@@ -171,23 +172,40 @@ export function AuditoriumPage() {
   const estado = state?.event.estado;
   const status = estado ? STATUS_COPY[estado] : undefined;
   const cinematic = finale.active;
+  const brand = state?.invitacion ?? null;
 
   return (
     <div className={`relative h-[100dvh] overflow-hidden select-none ${pointerActive ? '' : 'cursor-none'}`}>
-      <ChristmasBackdrop intensity={1.2} />
-      <PineBranch seed={3} className="pointer-events-none absolute -left-[3vw] -top-[2vh] w-[24vw] opacity-80" />
-      <PineBranch seed={11} className="pointer-events-none absolute -right-[3vw] -top-[2vh] w-[24vw] -scale-x-100 opacity-80" />
+      {brand ? (
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,#4a1f2b,#1c0c12_65%,#0d0508)]">
+          <Particles theme="noche" />
+        </div>
+      ) : (
+        <>
+          <ChristmasBackdrop intensity={1.2} />
+          <PineBranch seed={3} className="pointer-events-none absolute -left-[3vw] -top-[2vh] w-[24vw] opacity-80" />
+          <PineBranch seed={11} className="pointer-events-none absolute -right-[3vw] -top-[2vh] w-[24vw] -scale-x-100 opacity-80" />
+        </>
+      )}
 
       <div className="relative z-10 grid h-full grid-rows-[auto_1fr] px-[2.5vw] pb-[3vh] pt-[2.5vh]">
         {/* ── Encabezado ── */}
         <motion.header animate={{ opacity: cinematic ? 0 : 1 }} transition={{ duration: 1.2 }} className="grid grid-cols-[1fr_auto_1fr] items-start">
-          <HospitalLogo className="h-[7vh] justify-self-start" />
+          {brand ? <span /> : <HospitalLogo className="h-[7vh] justify-self-start" />}
           <div className="text-center">
-            <BrandLine className="!text-[1.35vh]" />
+            {brand ? (
+              <p className="text-[1.7vh] uppercase tracking-[0.4em] text-gold-200/80">{brand.encabezado}</p>
+            ) : (
+              <BrandLine className="!text-[1.35vh]" />
+            )}
             <h1 className="mt-[0.6vh] font-display text-[5.4vh] leading-none">
-              Conectar desde <span className="text-gilded italic">el Corazón</span>
+              {brand ? (
+                <span className="text-gilded italic">{brand.titulo}</span>
+              ) : (
+                <>Conectar desde <span className="text-gilded italic">el Corazón</span></>
+              )}
             </h1>
-            <p className="mt-[0.8vh] text-[1.7vh] uppercase tracking-[0.4em] text-gold-200/70">{CONTENT.subtitulo}</p>
+            <p className="mt-[0.8vh] text-[1.7vh] uppercase tracking-[0.4em] text-gold-200/70">{brand ? 'Muro del corazón' : CONTENT.subtitulo}</p>
           </div>
           <div className="flex items-center gap-[1.4vh] justify-self-end pt-[1vh]">
             {!audioOn && !gate && (
@@ -207,11 +225,11 @@ export function AuditoriumPage() {
         <div className="grid min-h-0 grid-cols-[23vw_1fr_23vw] items-center gap-[2vw]">
           <motion.aside animate={{ opacity: cinematic ? 0 : 1, x: cinematic ? '-3vw' : 0 }} transition={{ duration: 1.2 }} className="flex flex-col gap-[3vh]">
             <span className="w-fit rounded-full bg-wine/80 px-[1.6vh] py-[0.6vh] text-[1.4vh] font-semibold uppercase tracking-[0.3em] text-ivory ring-1 ring-gold/40">
-              {CONTENT.temporada}
+              {brand ? 'Buenos deseos' : CONTENT.temporada}
             </span>
             <p className="font-display text-[3.6vh] leading-[1.18] text-ivory/95">{state?.event.pregunta ?? CONTENT.pregunta}</p>
             <span className="hairline-gold w-[60%]" />
-            <ul className="space-y-[1.6vh] text-[1.8vh] text-ivory/75">
+            <ul className={`space-y-[1.6vh] text-[1.8vh] text-ivory/75 ${brand ? 'hidden' : ''}`}>
               <li className="flex items-start gap-[1.2vh]">
                 <HandHeart className="mt-[0.2vh] h-[2.4vh] w-[2.4vh] shrink-0 text-wine-400" />
                 <span>
@@ -225,7 +243,7 @@ export function AuditoriumPage() {
                 </span>
               </li>
             </ul>
-            <p className="text-[1.7vh] italic text-gold-200/80">{CONTENT.lema}</p>
+            <p className="text-[1.7vh] italic text-gold-200/80">{brand ? 'Escanea el código y pega tu Post-it en el corazón.' : CONTENT.lema}</p>
           </motion.aside>
 
           <main className="relative h-full min-h-0">
@@ -245,7 +263,7 @@ export function AuditoriumPage() {
           </main>
 
           <motion.aside animate={{ opacity: cinematic ? 0 : 1, x: cinematic ? '3vw' : 0 }} transition={{ duration: 1.2 }} className="flex flex-col items-center gap-[4vh]">
-            <QrPanel codigo={codigo} />
+            <QrPanel codigo={codigo} caption={brand ? 'Escanea y deja tus buenos deseos' : undefined} />
             {state && (
               <div className="w-full text-center">
                 <p className="font-display text-[3.4vh] leading-tight">
@@ -296,7 +314,7 @@ export function AuditoriumPage() {
             exit={{ opacity: 0 }}
             transition={{ duration: 2 }}
           >
-            Muchos gestos. Un solo corazón.
+            {brand ? 'Muchos deseos. Un solo corazón.' : 'Muchos gestos. Un solo corazón.'}
           </motion.p>
         )}
       </AnimatePresence>
@@ -306,6 +324,7 @@ export function AuditoriumPage() {
       {finale.active && (
         <CinematicFinale
           key={finale.key}
+          brand={brand}
           duration={config?.duracionAnimacionFinal ?? 22000}
           heartBox={geometry.box}
           slots={geometry.slots}
@@ -335,7 +354,7 @@ export function AuditoriumPage() {
         )}
       </AnimatePresence>
 
-      <AnimatePresence>{gate && <AudioGate key="gate" onStart={start} />}</AnimatePresence>
+      <AnimatePresence>{gate && <AudioGate key="gate" onStart={start} titulo={brand?.titulo} />}</AnimatePresence>
     </div>
   );
 }

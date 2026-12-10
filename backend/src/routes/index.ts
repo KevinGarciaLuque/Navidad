@@ -1,10 +1,14 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import * as admin from '../controllers/adminController.js';
 import * as authC from '../controllers/authController.js';
+import * as inv from '../controllers/invitationController.js';
 import * as pub from '../controllers/publicController.js';
 import { requireAuth } from '../middlewares/auth.js';
 import { loginLimiter, submitLimiter } from '../middlewares/rateLimit.js';
+import { loadTenant, ownEvent, ownMessage, platformOnly } from '../middlewares/tenant.js';
 import { validate } from '../middlewares/validate.js';
+import { UPLOAD_MIMES } from '../services/fileService.js';
+import * as i from '../validators/invitationSchemas.js';
 import * as s from '../validators/schemas.js';
 
 export const router = Router();
@@ -28,9 +32,34 @@ router.post(
   pub.submit,
 );
 
+router.get('/public/invitations/:slug', validate(i.slugParam, 'params'), inv.view);
+router.post(
+  '/public/invitations/:slug/rsvp',
+  submitLimiter,
+  validate(i.slugParam, 'params'),
+  validate(i.rsvpSchema),
+  inv.rsvp,
+);
+router.get('/public/files/:fileId', validate(i.fileParam, 'params'), inv.file);
+
 // ── Administración (JWT)
 const a = Router();
-a.use(requireAuth);
+a.use(requireAuth, loadTenant);
+// Todo lo que cuelga de un evento o un mensaje exige que sea del cliente que pregunta.
+a.use('/events/:id', ownEvent);
+a.use('/messages/:id', ownMessage);
+
+a.get('/clients', platformOnly, inv.listClients);
+a.post('/clients', platformOnly, validate(i.createClientSchema), inv.createClient);
+a.patch('/clients/:id', platformOnly, validate(s.idParam, 'params'), validate(i.updateClientSchema), inv.updateClient);
+
+a.post('/invitations', validate(i.createInvitationSchema), inv.create);
+a.get('/events/:id/invitation', validate(s.idParam, 'params'), inv.get);
+a.put('/events/:id/invitation', validate(s.idParam, 'params'), validate(i.saveInvitationSchema), inv.save);
+a.post('/events/:id/files', validate(s.idParam, 'params'), express.raw({ type: UPLOAD_MIMES, limit: '8mb' }), inv.upload);
+a.get('/events/:id/guests', validate(s.idParam, 'params'), inv.guests);
+a.delete('/events/:id/guests/:guestId', validate(i.guestParam, 'params'), inv.removeGuest);
+
 a.get('/events', admin.list);
 a.post('/events', validate(s.createEventSchema), admin.create);
 a.get('/events/:id', validate(s.idParam, 'params'), admin.detail);

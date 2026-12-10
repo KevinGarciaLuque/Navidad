@@ -1,8 +1,7 @@
-import { Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
+import { Eye, EyeOff, Heart, LockKeyhole, Mail } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
 import { ChristmasBackdrop } from '../../components/ambient/ChristmasBackdrop';
-import { HospitalLogo } from '../../components/brand/Brand';
 import { Button } from '../../components/ui/Button';
 import { adminApi } from '../../lib/adminApi';
 import { adminSession, useAdminSession } from '../../lib/adminSession';
@@ -39,10 +38,12 @@ export function AdminLoginPage() {
       <ChristmasBackdrop intensity={0.55} />
       <form onSubmit={submit} className="glass relative w-full max-w-md rounded-[2rem] p-8 sm:p-10" noValidate>
         <div className="mb-8 flex flex-col items-center text-center">
-          <HospitalLogo className="h-14" />
-          <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.28em] text-gold-200/75">Departamento de TIC</p>
-          <h1 className="mt-2 font-display text-4xl leading-tight">Panel administrativo</h1>
-          <p className="mt-2 text-sm text-ivory/60">Conectar desde el Corazón · Navidad 2026</p>
+          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-wine ring-1 ring-gold/40">
+            <Heart className="h-8 w-8 fill-current text-gold-200" />
+          </span>
+          <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.28em] text-gold-200/75">Conectar desde el Corazón</p>
+          <h1 className="mt-2 font-display text-4xl leading-tight">Mis eventos</h1>
+          <p className="mt-2 text-sm text-ivory/60">Invitaciones y muro de buenos deseos</p>
         </div>
 
         <label className="mb-4 block">
@@ -55,7 +56,7 @@ export function AdminLoginPage() {
             autoComplete="username"
             value={correo}
             onChange={(e) => setCorreo(e.target.value)}
-            placeholder="admin@hospitalmaria.local"
+            placeholder="tucorreo@ejemplo.com"
             autoFocus
           />
         </label>

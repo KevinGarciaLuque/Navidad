@@ -12,7 +12,7 @@ export function createApp() {
   app.set('trust proxy', 1); // Railway / Vercel entregan la IP real en X-Forwarded-For
   app.use(helmet());
   app.use(cors({ origin: corsOriginCallback, exposedHeaders: ['Content-Disposition'], maxAge: 600 }));
-  app.use(express.json({ limit: '16kb' }));
+  app.use(express.json({ limit: '64kb' }));
   app.use('/api', apiLimiter, router);
   app.use(notFoundHandler);
   app.use(errorHandler);

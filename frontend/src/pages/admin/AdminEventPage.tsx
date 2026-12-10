@@ -1,25 +1,33 @@
-import { ChevronLeft, History, Inbox, LayoutDashboard, Settings2 } from 'lucide-react';
+import { ChevronLeft, History, Inbox, LayoutDashboard, Mail, Settings2, Share2, UserCheck } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { AdminShell } from '../../components/admin/AdminShell';
 import { ConfigPanel } from '../../components/admin/event/ConfigPanel';
 import { ControlPanel } from '../../components/admin/event/ControlPanel';
+import { GuestsPanel } from '../../components/admin/event/GuestsPanel';
+import { InvitationEditor } from '../../components/admin/event/InvitationEditor';
+import { SharePanel } from '../../components/admin/event/SharePanel';
 import { LogPanel } from '../../components/admin/event/LogPanel';
 import { ModerationPanel } from '../../components/admin/event/ModerationPanel';
 import { Action, Card, EventBadge } from '../../components/admin/ui';
 import { useAdminChannel } from '../../hooks/useAdminChannel';
 import { adminApi } from '../../lib/adminApi';
 import { ApiError } from '../../lib/api';
+import type { Invitation } from '../../lib/invitation';
 import { toast } from '../../lib/toast';
 import type { AdminMessage, EventDetail, PublicMessage } from '../../lib/types';
 
-type Tab = 'control' | 'moderacion' | 'config' | 'historial';
+type Tab = 'invitacion' | 'compartir' | 'invitados' | 'control' | 'moderacion' | 'config' | 'historial';
 
 export function AdminEventPage() {
   const id = Number(useParams().id);
   const [params, setParams] = useSearchParams();
-  const tab = (params.get('tab') as Tab) || 'control';
-  const setTab = (t: Tab) => setParams(t === 'control' ? {} : { tab: t }, { replace: true });
+  const setTab = (t: Tab) => setParams({ tab: t }, { replace: true });
+  const [invitation, setInvitation] = useState<Invitation | null>(null);
+  useEffect(() => {
+    // Se carga una sola vez: recargarla con cada mensaje pisaría lo que se está editando.
+    adminApi.invitation(id).then((r) => setInvitation(r.invitation)).catch(() => undefined);
+  }, [id]);
 
   const [detail, setDetail] = useState<EventDetail | null>(null);
   const [heart, setHeart] = useState<PublicMessage[]>([]);
@@ -108,8 +116,17 @@ export function AdminEventPage() {
     );
   }
 
+  const isInvitation = !!detail.invitacion;
+  const tab = (params.get('tab') as Tab) || (isInvitation ? 'invitacion' : 'control');
   const tabs: { id: Tab; label: string; icon: typeof Inbox; badge?: number }[] = [
-    { id: 'control', label: 'Control', icon: LayoutDashboard },
+    ...(isInvitation
+      ? [
+          { id: 'invitacion' as const, label: 'Invitación', icon: Mail },
+          { id: 'compartir' as const, label: 'Compartir', icon: Share2 },
+          { id: 'invitados' as const, label: 'Invitados', icon: UserCheck },
+        ]
+      : []),
+    { id: 'control', label: isInvitation ? 'Corazón' : 'Control', icon: LayoutDashboard },
     { id: 'moderacion', label: 'Mensajes', icon: Inbox, badge: detail.stats.pendientes },
     { id: 'config', label: 'Configuración', icon: Settings2 },
     { id: 'historial', label: 'Historial', icon: History },
@@ -122,6 +139,9 @@ export function AdminEventPage() {
           <div className="flex flex-wrap items-center gap-3">
             <span className="font-mono text-sm tracking-wider text-gold-200/85">{detail.event.codigo}</span>
             <EventBadge estado={detail.event.estado} />
+            {invitation && (
+              <span className="text-xs text-ivory/60">{invitation.publicada ? 'Invitación publicada' : 'Invitación en borrador'}</span>
+            )}
           </div>
           <h1 className="mt-1 font-display text-3xl leading-tight sm:text-5xl">{detail.event.nombre}</h1>
         </div>
@@ -151,6 +171,20 @@ export function AdminEventPage() {
         })}
       </nav>
 
+      {/* El editor queda montado (oculto) para no perder cambios al revisar otra pestaña. */}
+      {invitation && (
+        <div hidden={tab !== 'invitacion'}>
+          <InvitationEditor
+            invitation={invitation}
+            onSaved={(i) => {
+              setInvitation(i);
+              void refresh();
+            }}
+          />
+        </div>
+      )}
+      {invitation && tab === 'compartir' && <SharePanel invitation={invitation} codigo={detail.event.codigo} />}
+      {isInvitation && tab === 'invitados' && <GuestsPanel eventId={detail.event.id} />}
       {tab === 'control' && (
         <ControlPanel detail={detail} messages={heart} presence={presence} connected={connected} onChanged={refresh} />
       )}

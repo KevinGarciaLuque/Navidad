@@ -4,25 +4,27 @@ import { HospitalLogo } from '../brand/Brand';
 
 interface Props {
   onStart: (withSound: boolean) => void;
+  /** Nombre de los festejados cuando es el muro de una invitación. */
+  titulo?: string;
 }
 
 /**
  * Pantalla inicial del auditorio. Los navegadores solo permiten reproducir sonido después
  * de una interacción: este botón la provee y, de paso, activa la pantalla completa.
  */
-export function AudioGate({ onStart }: Props) {
+export function AudioGate({ onStart, titulo }: Props) {
   return (
     <motion.div
       className="fixed inset-0 z-[70] flex flex-col items-center justify-center gap-[3vh] bg-forest/85 text-center backdrop-blur-md"
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 1.2 } }}
     >
-      <HospitalLogo className="h-[8vh]" />
+      {!titulo && <HospitalLogo className="h-[8vh]" />}
       <h1 className="font-display text-[7vh] leading-none">
-        Conectar desde <span className="text-gilded italic">el Corazón</span>
+        {titulo ? <span className="text-gilded italic">{titulo}</span> : <>Conectar desde <span className="text-gilded italic">el Corazón</span></>}
       </h1>
       <p className="max-w-[60vh] text-[2vh] text-ivory/70">
-        Pantalla del auditorio. Activa el sonido para acompañar cada mensaje con campanas, latidos y música.
+        Pantalla grande del corazón. Activa el sonido para acompañar cada mensaje con campanas, latidos y música.
       </p>
       <div className="mt-[2vh] flex items-center gap-[2vh]">
         <button

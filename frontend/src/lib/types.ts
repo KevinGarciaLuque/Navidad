@@ -45,7 +45,17 @@ export interface EventStats {
   porcentaje: number;
 }
 
+/** Presente cuando el corazón es el muro de una invitación. */
+export interface WallBrand {
+  slug: string;
+  publicada: boolean;
+  tema: string;
+  titulo: string;
+  encabezado: string;
+}
+
 export interface PublicState {
+  invitacion: WallBrand | null;
   event: PublicEvent;
   config: EventConfig;
   messages: PublicMessage[];
@@ -74,9 +84,14 @@ export interface AdminUser {
   nombre: string;
   correo: string;
   rol: string;
+  /** null = dueño de la plataforma. */
+  clienteId?: number | null;
 }
 
 export interface AdminEventSummary extends PublicEvent {
+  slug: string | null;
+  tipo: string | null;
+  cliente: string | null;
   aprobados: number;
   pendientes: number;
   recibidos: number;
@@ -91,6 +106,7 @@ export interface Presence {
 }
 
 export interface EventDetail {
+  invitacion: WallBrand | null;
   event: PublicEvent & { createdAt: string; updatedAt: string };
   config: EventConfig;
   stats: EventStats;

@@ -12,9 +12,11 @@ interface Props {
   result: SubmitResult;
   moderation: boolean;
   onWriteAnother: () => void;
+  /** Muro de una invitación: cambia los textos de la campaña navideña. */
+  invitation?: boolean;
 }
 
-export function SubmitConfirmation({ result, moderation, onWriteAnother }: Props) {
+export function SubmitConfirmation({ result, moderation, onWriteAnother, invitation }: Props) {
   const path = useHeartPath(200);
   const pending = result.estado === 'pendiente';
 
@@ -97,7 +99,7 @@ export function SubmitConfirmation({ result, moderation, onWriteAnother }: Props
         transition={{ delay: 1.9, duration: 0.9 }}
         className="mt-6 font-display text-4xl leading-tight sm:text-5xl"
       >
-        {CONTENT.confirmacion.titulo}
+        {invitation ? '¡Gracias por tu mensaje!' : CONTENT.confirmacion.titulo}
       </motion.h2>
       <motion.p
         initial={{ opacity: 0 }}
@@ -105,12 +107,12 @@ export function SubmitConfirmation({ result, moderation, onWriteAnother }: Props
         transition={{ delay: 2.3, duration: 0.9 }}
         className="mt-4 text-lg italic text-gold-200"
       >
-        {CONTENT.confirmacion.texto}
+        {invitation ? 'Tus buenos deseos ya son parte de esta celebración.' : CONTENT.confirmacion.texto}
       </motion.p>
       <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.7 }} className="mt-6 max-w-sm text-sm text-ivory/65">
         {pending && moderation
-          ? 'Tu mensaje fue recibido y aparecerá en la pantalla del auditorio en unos instantes.'
-          : 'Mira la pantalla del auditorio: tu Post-it ya forma parte del corazón colectivo.'}
+          ? `Tu mensaje fue recibido y aparecerá en ${invitation ? 'el corazón' : 'la pantalla del auditorio'} en unos instantes.`
+          : 'Tu Post-it ya forma parte del corazón colectivo.'}
       </motion.p>
       <motion.button
         initial={{ opacity: 0 }}

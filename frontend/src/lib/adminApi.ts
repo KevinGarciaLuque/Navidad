@@ -1,6 +1,7 @@
 import { API_URL } from './config';
 import { ApiError, request } from './api';
 import { adminSession } from './adminSession';
+import type { EventType, Invitation } from './invitation';
 import type {
   AdminEventSummary,
   AdminMessage,
@@ -40,7 +41,39 @@ export interface EventInput {
   moderacion?: boolean;
 }
 
+export interface Client {
+  id: number;
+  nombre: string;
+  telefono: string;
+  correo: string | null;
+  estado: 'activo' | 'suspendido';
+  maxEventos: number;
+  venceEl: string | null;
+  eventos: number;
+}
+
+export interface GuestList {
+  guests: { id: number; nombre: string; asistira: boolean; acompanantes: number; nota: string; fecha: string }[];
+  resumen: { confirmados: number; personas: number; noAsisten: number };
+}
+
 export const adminApi = {
+  clients: () => authed<{ clients: Client[] }>('/clients'),
+  createClient: (input: { nombre: string; telefono: string; correo: string; password: string; maxEventos: number; venceEl: string | null }) =>
+    authed<{ id: number }>('/clients', json('POST', input)),
+  updateClient: (id: number, patch: Partial<{ estado: Client['estado']; maxEventos: number; venceEl: string | null; password: string }>) =>
+    authed<{ ok: boolean }>(`/clients/${id}`, json('PATCH', patch)),
+
+  createInvitation: (input: { tipo: EventType; titulo: string; fecha: string }) =>
+    authed<{ eventId: number; slug: string }>('/invitations', json('POST', input)),
+  invitation: (id: number) => authed<{ invitation: Invitation | null }>(`/events/${id}/invitation`),
+  saveInvitation: (id: number, body: Omit<Invitation, 'eventoId'>) =>
+    authed<{ invitation: Invitation }>(`/events/${id}/invitation`, json('PUT', body)),
+  upload: (id: number, file: Blob, mime: string) =>
+    authed<{ id: string }>(`/events/${id}/files`, { method: 'POST', body: file, headers: { 'Content-Type': mime } }),
+  guests: (id: number) => authed<GuestList>(`/events/${id}/guests`),
+  removeGuest: (id: number, guestId: number) => authed<{ ok: boolean }>(`/events/${id}/guests/${guestId}`, json('DELETE')),
+
   login: (correo: string, password: string) =>
     request<{ token: string; user: AdminUser }>('/auth/login', json('POST', { correo, password })),
 

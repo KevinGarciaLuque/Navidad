@@ -1,17 +1,21 @@
-import { CalendarHeart, ChevronRight, Heart, Inbox, Plus, X } from 'lucide-react';
+import { CalendarHeart, ChevronRight, Heart, Inbox, Mail, Plus, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { AdminShell } from '../../components/admin/AdminShell';
+import { CreateInvitationDialog } from '../../components/admin/event/CreateInvitationDialog';
 import { Action, Card, EventBadge, Field, Toggle } from '../../components/admin/ui';
 import { adminApi } from '../../lib/adminApi';
+import { useAdminSession } from '../../lib/adminSession';
+import { EVENT_TYPES, type EventType } from '../../lib/invitation';
 import { CONTENT } from '../../lib/content';
 import { toast, toastError } from '../../lib/toast';
 import type { AdminEventSummary } from '../../lib/types';
 
 export function AdminEventsPage() {
   const [events, setEvents] = useState<AdminEventSummary[] | null>(null);
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState<'invitacion' | 'corazon' | null>(null);
+  const platform = useAdminSession()?.user.clienteId == null;
 
   const load = useCallback(async () => {
     try {
@@ -31,11 +35,18 @@ export function AdminEventsPage() {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.24em] text-gold-200/75">Eventos</p>
-          <h1 className="font-display text-4xl sm:text-5xl">Actividades del corazón</h1>
+          <h1 className="font-display text-4xl sm:text-5xl">Mis celebraciones</h1>
         </div>
-        <Action tone="gold" icon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)}>
-          Nuevo evento
-        </Action>
+        <div className="flex flex-wrap gap-3">
+          {platform && (
+            <Action icon={<Heart className="h-4 w-4" />} onClick={() => setCreating('corazon')}>
+              Solo corazón (actividad)
+            </Action>
+          )}
+          <Action tone="gold" icon={<Plus className="h-4 w-4" />} onClick={() => setCreating('invitacion')}>
+            Nueva invitación
+          </Action>
+        </div>
       </div>
 
       {events === null ? (
@@ -49,9 +60,9 @@ export function AdminEventsPage() {
           <div className="flex flex-col items-center py-10 text-center">
             <CalendarHeart className="h-12 w-12 text-gold" />
             <p className="mt-4 font-display text-3xl">Aún no hay eventos</p>
-            <p className="mt-1 text-ivory/60">Crea el primero para generar su código QR y su corazón.</p>
-            <Action tone="gold" className="mt-6" icon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)}>
-              Crear evento
+            <p className="mt-1 text-ivory/60">Crea tu primera invitación: boda, XV años, cumpleaños y más.</p>
+            <Action tone="gold" className="mt-6" icon={<Plus className="h-4 w-4" />} onClick={() => setCreating('invitacion')}>
+              Crear invitación
             </Action>
           </div>
         </Card>
@@ -68,7 +79,16 @@ export function AdminEventsPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h2 className="truncate font-display text-2xl">{e.nombre}</h2>
-                    <p className="mt-0.5 font-mono text-sm tracking-wider text-gold-200/80">{e.codigo}</p>
+                    <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-gold-200/80">
+                      {e.slug ? (
+                        <>
+                          <Mail className="h-3.5 w-3.5" /> {EVENT_TYPES[e.tipo as EventType]?.nombre} · /i/{e.slug}
+                        </>
+                      ) : (
+                        <span className="font-mono tracking-wider">{e.codigo}</span>
+                      )}
+                      {platform && e.cliente && <span className="text-ivory/50">· {e.cliente}</span>}
+                    </p>
                   </div>
                   <EventBadge estado={e.estado} />
                 </div>
@@ -94,7 +114,10 @@ export function AdminEventsPage() {
         </div>
       )}
 
-      <AnimatePresence>{creating && <CreateEventDialog onClose={() => setCreating(false)} />}</AnimatePresence>
+      <AnimatePresence>
+        {creating === 'corazon' && <CreateEventDialog key="c" onClose={() => setCreating(null)} />}
+        {creating === 'invitacion' && <CreateInvitationDialog key="i" onClose={() => setCreating(null)} />}
+      </AnimatePresence>
     </AdminShell>
   );
 }
