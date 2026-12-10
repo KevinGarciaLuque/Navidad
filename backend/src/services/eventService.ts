@@ -210,7 +210,7 @@ export async function evaluateCompletion(conn: PoolConnection, ev: EventRow, apr
 /** Datos con los que el muro y la pantalla grande se visten como la invitación. */
 async function getWallBrand(eventId: number) {
   const [rows] = await pool.execute<RowDataPacket[]>(
-    'SELECT slug, publicada, contenido FROM invitaciones WHERE evento_id = ?',
+    'SELECT slug, tipo, publicada, contenido FROM invitaciones WHERE evento_id = ?',
     [eventId],
   );
   const r = rows[0];
@@ -222,6 +222,8 @@ async function getWallBrand(eventId: number) {
     tema: c.tema as string,
     titulo: c.titulo as string,
     encabezado: c.encabezado as string,
+    tipo: r.tipo as string,
+    fecha: (c.fecha ?? '') as string,
   };
 }
 

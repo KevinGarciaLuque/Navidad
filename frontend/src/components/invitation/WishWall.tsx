@@ -4,13 +4,15 @@ import { useState, type FormEvent } from 'react';
 import { useEventChannel } from '../../hooks/useEventChannel';
 import { publicApi } from '../../lib/api';
 import { COLOR_KEYS, POSTIT_COLORS, type PostitColor } from '../../lib/colors';
-import type { PublicMessage } from '../../lib/types';
+import type { PublicMessage, SubmitResult } from '../../lib/types';
 import { uuid, visibleLength } from '../../lib/uuid';
+import { cardEvent } from '../../lib/wishCard';
 import { PostItHeart } from '../heart/PostItHeart';
 import { PostIt } from '../postit/PostIt';
+import { WishCard } from '../postit/WishCard';
 import { Reveal } from '../ui/Reveal';
 import { fieldClass } from './RsvpForm';
-import { buttonClass, cardClass } from './Sections';
+import { buttonClass, cardClass, outlineClass } from './Sections';
 
 /** Muro de buenos deseos: cada Post-it ocupa un espacio del corazón, en vivo. */
 export function WishWall({ codigo, pregunta, preview }: { codigo: string; pregunta: string; preview?: boolean }) {
@@ -21,7 +23,7 @@ export function WishWall({ codigo, pregunta, preview }: { codigo: string; pregun
   const [envio, setEnvio] = useState(uuid);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState<'pendiente' | 'aprobado' | null>(null);
+  const [sent, setSent] = useState<SubmitResult | null>(null);
   const [reading, setReading] = useState<PublicMessage | null>(null);
 
   const max = state?.config.maxCaracteres ?? 160;
@@ -39,7 +41,7 @@ export function WishWall({ codigo, pregunta, preview }: { codigo: string; pregun
     setError(null);
     try {
       const r = await publicApi.submit(codigo, { nombre: nombre.trim(), mensaje: mensaje.trim(), color: chosen, identificadorEnvio: envio });
-      setSent(r.estado);
+      setSent(r);
       setMensaje('');
       setEnvio(uuid());
     } catch (err) {
@@ -74,8 +76,13 @@ export function WishWall({ codigo, pregunta, preview }: { codigo: string; pregun
         <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className={cardClass} role="status">
           <p className="font-display text-3xl text-(--ink)">¡Gracias por tu mensaje!</p>
           <p className="mt-2 text-sm text-(--soft)">
-            {sent === 'pendiente' ? 'Aparecerá en el corazón cuando los anfitriones lo aprueben.' : 'Tu Post-it ya forma parte del corazón.'}
+            {sent.estado === 'pendiente' ? 'Aparecerá en el corazón cuando los anfitriones lo aprueben.' : 'Tu Post-it ya forma parte del corazón.'}
           </p>
+          {state && (
+            <div className="mt-5 text-(--soft)">
+              <WishCard note={sent.message} event={cardEvent(state.invitacion, state.event.nombre)} primaryClass={buttonClass} secondaryClass={outlineClass} />
+            </div>
+          )}
           <button type="button" onClick={() => setSent(null)} className="mt-4 text-sm text-(--soft) underline underline-offset-4">
             Escribir otro
           </button>

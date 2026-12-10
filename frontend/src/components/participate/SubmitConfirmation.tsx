@@ -5,15 +5,18 @@ import { useEffect } from 'react';
 import { detectTier } from '../../hooks/usePerformanceTier';
 import { useHeartPath } from '../../hooks/useHeartPath';
 import type { SubmitResult } from '../../lib/types';
+import type { CardEvent } from '../../lib/wishCard';
 import { PostIt } from '../postit/PostIt';
+import { WishCard } from '../postit/WishCard';
 
 interface Props {
   result: SubmitResult;
   moderation: boolean;
   onWriteAnother: () => void;
+  card: CardEvent;
 }
 
-export function SubmitConfirmation({ result, moderation, onWriteAnother }: Props) {
+export function SubmitConfirmation({ result, moderation, onWriteAnother, card }: Props) {
   const path = useHeartPath(200);
   const pending = result.estado === 'pendiente';
 
@@ -111,6 +114,14 @@ export function SubmitConfirmation({ result, moderation, onWriteAnother }: Props
           ? 'Tu mensaje fue recibido y aparecerá en el corazón en unos instantes.'
           : 'Tu Post-it ya forma parte del corazón colectivo.'}
       </motion.p>
+      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 3, duration: 0.8 }} className="mt-8">
+        <WishCard
+          note={result.message}
+          event={card}
+          primaryClass="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-forest shadow-lg transition hover:brightness-110 active:scale-95"
+          secondaryClass="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-ivory ring-1 ring-gold/50 transition hover:bg-ivory/10"
+        />
+      </motion.div>
       <motion.button
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}

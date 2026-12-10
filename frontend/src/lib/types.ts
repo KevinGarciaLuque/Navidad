@@ -52,6 +52,8 @@ export interface WallBrand {
   tema: string;
   titulo: string;
   encabezado: string;
+  tipo?: string;
+  fecha?: string;
 }
 
 export interface PublicState {

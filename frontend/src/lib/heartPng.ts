@@ -3,6 +3,20 @@ import { APP_NAME } from './brand';
 import { computeHeartLayout } from './heart';
 import type { PublicMessage } from './types';
 
+/** Cada variante (peso/estilo) se descarga por separado: hay que pedir exactamente las que se dibujan. */
+export async function loadCanvasFonts() {
+  await Promise.all(
+    [
+      '500 40px "Cormorant Garamond"',
+      'italic 500 40px "Cormorant Garamond"',
+      '500 40px Caveat',
+      '600 40px Caveat',
+      '500 40px "Manrope Variable"',
+      '600 40px "Manrope Variable"',
+    ].map((f) => document.fonts.load(f, 'Corazón áéíóú')),
+  ).catch(() => undefined);
+}
+
 /**
  * Dibuja el corazón final en alta resolución (PNG) para conservarlo o imprimirlo.
  * Se dibuja directamente en un canvas, sin capturar la pantalla: el resultado es nítido
@@ -21,17 +35,7 @@ export async function renderHeartPng(
 ): Promise<Blob> {
   const W = opts.size ?? 3000;
   const H = Math.round(W * 1.12);
-  // Cada variante (peso/estilo) se descarga por separado: hay que pedir exactamente las que se dibujan.
-  await Promise.all(
-    [
-      '500 40px "Cormorant Garamond"',
-      'italic 500 40px "Cormorant Garamond"',
-      '500 40px Caveat',
-      '600 40px Caveat',
-      '500 40px "Manrope Variable"',
-      '600 40px "Manrope Variable"',
-    ].map((f) => document.fonts.load(f, 'Corazón áéíóú')),
-  ).catch(() => undefined);
+  await loadCanvasFonts();
 
   const canvas = document.createElement('canvas');
   canvas.width = W;
@@ -144,7 +148,7 @@ function drawNoteText(ctx: CanvasRenderingContext2D, msg: PublicMessage, side: n
   ctx.fillText(`— ${msg.nombre}`, side / 2 - pad, side / 2 - pad * 0.8, maxW);
 }
 
-function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number): string[] {
+export function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number): string[] {
   const out: string[] = [];
   for (const para of text.split(/\n+/)) {
     let line = '';
@@ -161,7 +165,7 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number): string
   return out;
 }
 
-function shade(hex: string, k: number) {
+export function shade(hex: string, k: number) {
   const n = parseInt(hex.slice(1), 16);
   const c = (v: number) => Math.max(0, Math.min(255, Math.round(v * k)));
   return `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`;

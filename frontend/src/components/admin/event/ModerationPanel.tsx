@@ -1,10 +1,11 @@
-import { Check, Inbox, Search, Trash2, X } from 'lucide-react';
+import { Check, Download, Inbox, Search, Trash2, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useMemo, useState } from 'react';
-import { adminApi } from '../../../lib/adminApi';
+import { adminApi, downloadBlob } from '../../../lib/adminApi';
 import { colorHex } from '../../../lib/colors';
 import { toast, toastError } from '../../../lib/toast';
 import type { AdminMessage, EventDetail, MessageState } from '../../../lib/types';
+import { cardEvent, cardFileName, renderWishCard } from '../../../lib/wishCard';
 import { Action, Card, ConfirmAction, MessageBadge, Toggle } from '../ui';
 
 type Filter = MessageState | 'todos';
@@ -57,6 +58,14 @@ export function ModerationPanel({ detail, messages, onChanged, onPatch }: Props)
       onChanged();
     } finally {
       setBusy(null);
+    }
+  };
+
+  const downloadCard = async (m: AdminMessage) => {
+    try {
+      downloadBlob(await renderWishCard(m, cardEvent(detail.invitacion, event.nombre)), cardFileName(m.nombre));
+    } catch (err) {
+      toastError(err, 'No se pudo generar la tarjeta');
     }
   };
 
@@ -202,6 +211,11 @@ export function ModerationPanel({ detail, messages, onChanged, onPatch }: Props)
                         onClick={() => act(m, 'reject')}
                       >
                         Rechazar
+                      </Action>
+                    )}
+                    {(m.estado === 'aprobado' || m.estado === 'pendiente') && (
+                      <Action small icon={<Download className="h-3.5 w-3.5" />} onClick={() => downloadCard(m)}>
+                        Tarjeta
                       </Action>
                     )}
                     {m.estado !== 'eliminado' && m.estado !== 'pendiente' && (

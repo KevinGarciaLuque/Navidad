@@ -3,7 +3,7 @@ import { useEffect, useState, type ChangeEvent, type ReactNode } from 'react';
 import { adminApi } from '../../../lib/adminApi';
 import { EVENT_TYPES, fileUrl, invitationUrl, THEMES, type EventType, type Invitation, type InvitationContent, type ModuleKey, type Theme } from '../../../lib/invitation';
 import { toast, toastError } from '../../../lib/toast';
-import { DateTimeField } from '../DateTimeField';
+import { DateInput, DateTimeField } from '../DateTimeField';
 import { Action, Card, Field, Toggle } from '../ui';
 
 const MODULE_LABELS: Record<ModuleKey, [string, string]> = {
@@ -302,7 +302,7 @@ export function InvitationEditor({ invitation, onSaved }: { invitation: Invitati
                 <input type="number" min={0} max={20} className="input" value={c.confirmacion.maxAcompanantes} onChange={(e) => set({ confirmacion: { ...c.confirmacion, maxAcompanantes: Math.min(20, Math.max(0, Math.round(Number(e.target.value) || 0))) } })} />
               </Field>
               <Field label="Fecha límite (opcional)">
-                <input type="date" className="input" value={c.confirmacion.fechaLimite} onChange={(e) => set({ confirmacion: { ...c.confirmacion, fechaLimite: e.target.value } })} />
+                <DateInput value={c.confirmacion.fechaLimite} onChange={(fechaLimite) => set({ confirmacion: { ...c.confirmacion, fechaLimite } })} />
               </Field>
             </div>
           </Card>

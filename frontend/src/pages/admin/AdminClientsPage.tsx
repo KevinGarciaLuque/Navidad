@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router';
 import { AdminShell } from '../../components/admin/AdminShell';
 import { Action, Card, ConfirmAction, Field } from '../../components/admin/ui';
+import { DateInput } from '../../components/admin/DateTimeField';
 import { adminApi, type Client } from '../../lib/adminApi';
 import { useAdminSession } from '../../lib/adminSession';
 import { toast, toastError } from '../../lib/toast';
@@ -112,7 +113,7 @@ function ClientCard({ client, onChanged }: { client: Client; onChanged: () => vo
           <input type="number" min={1} max={500} className="input" value={max} onChange={(e) => setMax(Number(e.target.value))} />
         </Field>
         <Field label="Vence el">
-          <input type="date" className="input" value={vence} onChange={(e) => setVence(e.target.value)} />
+          <DateInput value={vence} onChange={setVence} />
         </Field>
       </div>
       {newPassword && (
@@ -186,7 +187,7 @@ function CreateClient({ onClose, onCreated }: { onClose: () => void; onCreated: 
             <input className="input" type="number" min={1} max={500} value={f.maxEventos} onChange={(e) => set({ maxEventos: Number(e.target.value) })} />
           </Field>
           <Field label="Acceso hasta (opcional)" hint="Vacío = sin vencimiento.">
-            <input className="input" type="date" value={f.venceEl} onChange={(e) => set({ venceEl: e.target.value })} />
+            <DateInput value={f.venceEl} onChange={(venceEl) => set({ venceEl })} />
           </Field>
         </div>
         <div className="flex justify-end gap-3">

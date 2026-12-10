@@ -11,6 +11,7 @@ import { useEventChannel } from '../hooks/useEventChannel';
 import { ApiError, publicApi } from '../lib/api';
 import { COLOR_KEYS, POSTIT_COLORS, type PostitColor } from '../lib/colors';
 import { wallBrand } from '../lib/wall';
+import { cardEvent } from '../lib/wishCard';
 import type { EventState, SubmitResult } from '../lib/types';
 import { uuid, visibleLength } from '../lib/uuid';
 
@@ -181,7 +182,7 @@ export function ParticipatePage() {
               <LoaderCircle className="h-8 w-8 animate-spin text-gold" />
             </motion.div>
           ) : sent ? (
-            <SubmitConfirmation key="ok" result={sent} onWriteAnother={writeAnother} moderation={live.event.moderacion} />
+            <SubmitConfirmation key="ok" result={sent} onWriteAnother={writeAnother} moderation={live.event.moderacion} card={cardEvent(live.invitacion, live.event.nombre)} />
           ) : (
             <motion.form
               key="form"

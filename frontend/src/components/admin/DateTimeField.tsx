@@ -1,7 +1,30 @@
+import type { InputHTMLAttributes } from 'react';
+
 const HOURS = Array.from({ length: 12 }, (_, i) => i + 1);
 const MINUTES = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0'));
 
 const select = 'input w-auto cursor-pointer !px-3 [color-scheme:dark] disabled:cursor-not-allowed disabled:opacity-45';
+
+type DateInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'type'> & { onChange: (value: string) => void };
+
+/** Campo de fecha que abre el calendario al tocar cualquier parte. Usarlo en lugar de <input type="date">. */
+export function DateInput({ className = '', onChange, ...props }: DateInputProps) {
+  return (
+    <input
+      {...props}
+      type="date"
+      className={`input ${className}`}
+      onChange={(e) => onChange(e.target.value)}
+      onClick={(e) => {
+        try {
+          e.currentTarget.showPicker();
+        } catch {
+          /* navegador sin soporte: queda el icono */
+        }
+      }}
+    />
+  );
+}
 
 /**
  * Fecha con calendario y hora en formato de 12 horas (a. m. / p. m.).
@@ -26,20 +49,11 @@ export function DateTimeField({ value, onChange, hint }: { value: string; onChan
     <fieldset>
       <legend className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.18em] text-gold-200/80">Fecha y hora</legend>
       <div className="flex flex-wrap gap-2">
-        <input
-          type="date"
+        <DateInput
           aria-label="Fecha"
-          className="input min-w-44 flex-1"
+          className="min-w-44 flex-1"
           value={date}
-          onChange={(e) => onChange(e.target.value ? `${e.target.value}T${h}:${minute}` : '')}
-          onClick={(e) => {
-            // Abre el calendario al tocar cualquier parte del campo.
-            try {
-              e.currentTarget.showPicker();
-            } catch {
-              /* navegador sin soporte: queda el icono */
-            }
-          }}
+          onChange={(next) => onChange(next ? `${next}T${h}:${minute}` : '')}
         />
         <div className="flex items-center gap-1.5">
           <select className={select} aria-label="Hora" disabled={!date} value={hour12} onChange={(e) => setTime(Number(e.target.value), minute, period)}>
