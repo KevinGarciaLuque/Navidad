@@ -22,7 +22,7 @@ export function Hero({ c, started }: { c: InvitationContent; started: boolean })
   return (
     <header className="relative flex min-h-[100svh] flex-col items-center overflow-hidden text-center">
       {butterfly && (
-        <div className="absolute inset-x-0 top-0 mx-auto aspect-[9/16] h-[100svh] max-w-full [mask-image:linear-gradient(to_bottom,black_82%,transparent)]">
+        <div className="absolute inset-x-0 -top-[9svh] mx-auto aspect-[9/16] sm:top-0 h-[100svh] max-w-full [mask-image:linear-gradient(to_bottom,black_82%,transparent)]">
           {reduced ? (
             <img src="/media/mariposa.jpg" alt="" className="h-full w-full object-cover" />
           ) : (
@@ -32,14 +32,14 @@ export function Hero({ c, started }: { c: InvitationContent; started: boolean })
       )}
       <Particles theme={c.tema} />
 
-      <div className={`relative flex w-full flex-1 flex-col items-center px-6 pb-16 ${butterfly ? 'justify-end pt-[56svh]' : 'justify-center pt-12'}`}>
+      <div className={`relative flex w-full flex-1 flex-col items-center px-6 pb-16 ${butterfly ? 'justify-end pt-[55svh] sm:pt-[56svh]' : 'justify-center pt-12'}`}>
         {c.portada && (
           <motion.div {...enter(0.2)} className="mb-8 rounded-t-full rounded-b-3xl border border-(--line) p-2">
             <img src={fileUrl(c.portada)} alt={c.titulo} className="h-[38svh] w-[min(68vw,290px)] rounded-t-full rounded-b-2xl object-cover" />
           </motion.div>
         )}
 
-        <p className="font-display text-2xl uppercase leading-snug tracking-[0.12em] text-(--accent) sm:text-3xl">
+        <p className="font-display text-xl uppercase leading-snug tracking-[0.1em] text-(--accent) sm:text-3xl sm:tracking-[0.12em]">
           {words.map((w, i) => (
             <motion.span key={`${w}-${i}`} className="mx-1 inline-block" {...enter(0.4 + i * 0.45)}>
               {w}

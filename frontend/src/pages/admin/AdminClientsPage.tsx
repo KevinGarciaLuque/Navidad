@@ -63,7 +63,7 @@ export function AdminClientsPage() {
           </div>
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {clients.map((c) => (
             <ClientCard key={c.id} client={c} onChanged={load} />
           ))}
@@ -108,7 +108,7 @@ function ClientCard({ client, onChanged }: { client: Client; onChanged: () => vo
           {client.estado === 'suspendido' ? 'Suspendido' : expired ? 'Vencido' : 'Activo'}
         </span>
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-3">
+      <div className="mt-4 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
         <Field label={`Eventos (usa ${client.eventos})`}>
           <input type="number" min={1} max={500} className="input" value={max} onChange={(e) => setMax(Number(e.target.value))} />
         </Field>

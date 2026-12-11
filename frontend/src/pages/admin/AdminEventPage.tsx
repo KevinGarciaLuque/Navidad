@@ -148,7 +148,7 @@ export function AdminEventPage() {
         </div>
       </div>
 
-      <nav className="mb-6 flex gap-1 overflow-x-auto rounded-full bg-forest-900/50 p-1.5 ring-1 ring-ivory/10 sm:inline-flex" role="tablist">
+      <nav className="mb-6 flex flex-wrap gap-1 rounded-3xl bg-forest-900/50 p-1.5 ring-1 ring-ivory/10 sm:inline-flex" role="tablist">
         {tabs.map((t) => {
           const Icon = t.icon;
           return (
@@ -157,7 +157,7 @@ export function AdminEventPage() {
               role="tab"
               aria-selected={tab === t.id}
               onClick={() => setTab(t.id)}
-              className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
+              className={`flex shrink-0 items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold transition sm:px-4 ${
                 tab === t.id ? 'bg-gold text-forest' : 'text-ivory/70 hover:text-ivory'
               }`}
             >

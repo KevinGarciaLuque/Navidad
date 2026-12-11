@@ -198,7 +198,7 @@ function DisplayConfigCard({ detail, onChanged }: Props) {
           />
           <div>
             <span className="mb-2 block text-sm text-ivory/80">Velocidad de la cola</span>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
               {(
                 [
                   ['normal', 'Normal', 'Siempre a ritmo completo'],

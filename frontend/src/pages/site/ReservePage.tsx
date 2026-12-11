@@ -95,7 +95,7 @@ export function ReservePage() {
                 </div>
               </div>
             ) : (
-              <div className="mt-10 grid items-start gap-6 lg:grid-cols-2">
+              <div className="mt-10 grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
                 <section className="glass rounded-3xl p-5 sm:p-6" aria-label="Lo que vas a reservar">
                   <ul className="divide-y divide-gold/15">
                     {lines.map((l) => (

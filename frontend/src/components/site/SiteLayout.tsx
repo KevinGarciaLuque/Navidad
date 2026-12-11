@@ -1,5 +1,5 @@
-import { ArrowUpRight, ShoppingBag } from 'lucide-react';
-import { useEffect, type ReactNode } from 'react';
+import { ArrowUpRight, Menu, ShoppingBag, X } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { useCart } from '../../lib/cart';
 import { PHOTOGRAPHY_URL } from '../../lib/rental';
@@ -14,23 +14,38 @@ const LINKS = [
   { to: '/invitaciones', label: 'Invitaciones digitales' },
 ];
 
-const linkClass = 'whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-semibold transition sm:px-3.5 sm:py-2 sm:text-sm';
+const linkClass = 'flex items-center gap-1 whitespace-nowrap rounded-full px-4 py-3 font-semibold transition lg:px-3.5 lg:py-2 lg:text-sm';
+const idle = 'text-ivory/70 hover:text-ivory';
 
 export function SiteHeader() {
   const count = useCart().length;
+  const { pathname } = useLocation();
+  // En el celular el menú se abre con un botón; se recuerda en qué página se abrió para cerrarlo al navegar.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === pathname;
+  const close = () => setOpenOn(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpenOn(null);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
   return (
-    <header className="voila sticky top-0 z-40 border-b border-gold/15 bg-forest/90 text-ivory backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 px-4 py-3 sm:px-5">
-        <Link to="/" aria-label="Voilà, ir al inicio">
+    <header className="voila sticky top-0 z-40 border-b border-gold/15 bg-forest/95 text-ivory backdrop-blur-md">
+      <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2.5 sm:px-5 lg:py-3">
+        <Link to="/" aria-label="Voilà, ir al inicio" onClick={close} className="mr-auto">
           <VoilaLogo className="text-4xl" />
         </Link>
         <nav
-          className="order-3 mt-2 flex w-full flex-wrap justify-center gap-x-0.5 gap-y-1 lg:order-none lg:mt-0 lg:w-auto lg:flex-nowrap"
+          id="menu-sitio"
+          className={`${open ? 'flex' : 'hidden'} absolute inset-x-0 top-full max-h-[75dvh] flex-col gap-1 overflow-y-auto border-b border-gold/20 bg-forest p-3 shadow-2xl lg:static lg:mr-auto lg:flex lg:max-h-none lg:flex-row lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
           aria-label="Secciones"
         >
           {LINKS.map((l) =>
             l.href ? (
-              <a key={l.label} href={l.href} target="_blank" rel="noreferrer" className={`${linkClass} inline-flex items-center gap-1 text-ivory/70 hover:text-ivory`}>
+              <a key={l.label} href={l.href} target="_blank" rel="noreferrer" onClick={close} className={`${linkClass} ${idle}`}>
                 {l.label} <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             ) : (
@@ -38,7 +53,8 @@ export function SiteHeader() {
                 key={l.label}
                 to={l.to!}
                 end
-                className={({ isActive }) => `${linkClass} ${isActive ? 'bg-gold text-forest' : 'text-ivory/70 hover:text-ivory'}`}
+                onClick={close}
+                className={({ isActive }) => `${linkClass} ${isActive ? 'bg-gold text-forest' : idle}`}
               >
                 {l.label}
               </NavLink>
@@ -47,11 +63,22 @@ export function SiteHeader() {
         </nav>
         <Link
           to="/reservar"
+          onClick={close}
           className="inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold text-gold-200 ring-1 ring-gold/40 transition hover:bg-ivory/10"
         >
           <ShoppingBag className="h-4 w-4" /> Mi reserva
           {count > 0 && <span className="rounded-full bg-gold px-2 py-0.5 text-xs text-forest">{count}</span>}
         </Link>
+        <button
+          type="button"
+          onClick={() => setOpenOn(open ? null : pathname)}
+          className="flex h-10 w-10 items-center justify-center rounded-full text-gold-200 ring-1 ring-gold/40 lg:hidden"
+          aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
+          aria-expanded={open}
+          aria-controls="menu-sitio"
+        >
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
       </div>
     </header>
   );

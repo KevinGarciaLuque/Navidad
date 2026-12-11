@@ -66,7 +66,7 @@ function PhonePreview() {
     >
       <video className="absolute inset-0 h-full w-full object-cover" src="/media/mariposa.mp4" poster="/media/mariposa.jpg" autoPlay loop muted playsInline />
       <div className="absolute inset-x-0 bottom-[9%] px-4 text-center text-[#4a2a2e]">
-        <p className="font-display text-lg uppercase tracking-[0.14em] text-[#8d3a46]">Estás cordialmente invitado</p>
+        <p className="font-display text-sm uppercase tracking-[0.12em] text-[#8d3a46] sm:text-lg">Estás cordialmente invitado</p>
         <p className="mt-3 text-[0.55rem] font-semibold uppercase tracking-[0.35em] text-[#7d625c]">Nuestra boda</p>
         <p className="mt-1 font-display text-4xl italic">Ana &amp; Luis</p>
       </div>

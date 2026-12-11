@@ -128,7 +128,7 @@ export function ModerationPanel({ detail, messages, onChanged, onPatch }: Props)
           label="Moderación previa"
           description={event.moderacion ? 'Los mensajes esperan tu aprobación.' : 'Se aprueban automáticamente.'}
         />
-        <nav className="glass flex gap-1 overflow-x-auto rounded-2xl p-1.5 lg:flex-col" aria-label="Filtrar mensajes">
+        <nav className="glass flex flex-wrap gap-1 rounded-2xl p-1.5 lg:flex-col lg:flex-nowrap" aria-label="Filtrar mensajes">
           {FILTERS.map((f) => (
             <button
               key={f.id}
@@ -220,7 +220,7 @@ export function ModerationPanel({ detail, messages, onChanged, onPatch }: Props)
                     </div>
                     <p className="mt-1.5 whitespace-pre-line break-words font-hand text-2xl leading-snug text-ivory/90">{m.mensaje}</p>
                   </div>
-                  <div className="flex shrink-0 gap-2 sm:flex-col">
+                  <div className="flex shrink-0 flex-wrap gap-2 sm:flex-col sm:flex-nowrap">
                     {(m.estado === 'pendiente' || m.estado === 'rechazado') && (
                       <Action
                         small

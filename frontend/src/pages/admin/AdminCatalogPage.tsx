@@ -296,21 +296,21 @@ function ProductEditor({
         </Field>
 
         {isCombo && (
-          <fieldset className="space-y-2">
+          <fieldset className="min-w-0 space-y-2">
             <legend className="mb-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-gold-200/80">Productos del combo</legend>
             {draft.componentes.map((c, i) => {
               const part = parts.find((p) => p.id === c.productoId);
               return (
-                <div key={i} className="flex flex-wrap items-center gap-2">
+                <div key={i} className="flex flex-wrap items-center gap-1.5">
                   <input
-                    className="input !w-20"
+                    className="input !w-16 !px-2 text-center"
                     inputMode="numeric"
                     aria-label="Cantidad"
                     value={c.cantidad || ''}
                     onChange={(e) => setPart(i, { cantidad: Number(e.target.value.replace(/\D/g, '')) })}
                   />
                   <select
-                    className="input !w-auto min-w-48 flex-1 [color-scheme:dark]"
+                    className="input !w-auto min-w-0 flex-1 basis-32 !px-2 [color-scheme:dark]"
                     aria-label="Producto"
                     value={c.productoId}
                     onChange={(e) => setPart(i, { productoId: Number(e.target.value), opcion: firstOption(Number(e.target.value)) })}
@@ -367,7 +367,7 @@ function ProductEditor({
         </div>
 
         {!isCombo && (
-          <fieldset className="space-y-2">
+          <fieldset className="min-w-0 space-y-2">
             <legend className="mb-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-gold-200/80">Opciones (tamaños o cantidades con distinto precio)</legend>
             {draft.opciones.map((o, i) => (
               <div key={i} className="flex flex-wrap items-center gap-2">

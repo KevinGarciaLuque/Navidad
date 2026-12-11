@@ -146,9 +146,9 @@ export function Toggle({
 export function Stat({ label, value, tone = 'ivory', sub }: { label: string; value: ReactNode; tone?: 'ivory' | 'gold' | 'wine' | 'green'; sub?: ReactNode }) {
   const color = { ivory: 'text-ivory', gold: 'text-gold-200', wine: 'text-rose-300', green: 'text-emerald-300' }[tone];
   return (
-    <div className="rounded-2xl bg-forest-900/45 px-4 py-3 ring-1 ring-ivory/8">
+    <div className="min-w-0 rounded-2xl bg-forest-900/45 px-2.5 py-3 ring-1 ring-ivory/8 sm:px-4">
       <div className={`font-display text-4xl leading-none ${color}`}>{value}</div>
-      <div className="mt-1.5 text-xs uppercase tracking-[0.16em] text-ivory/55">{label}</div>
+      <div className="mt-1.5 break-words text-[0.65rem] uppercase text-ivory/55 sm:text-xs sm:tracking-[0.16em]">{label}</div>
       {sub && <div className="mt-1 text-xs text-ivory/45">{sub}</div>}
     </div>
   );

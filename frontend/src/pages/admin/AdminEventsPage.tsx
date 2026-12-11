@@ -66,7 +66,7 @@ export function AdminEventsPage() {
           </div>
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {events.map((e) => {
             const pct = e.capacidad ? Math.min(100, Math.round((e.aprobados / e.capacidad) * 100)) : 0;
             return (
@@ -75,9 +75,9 @@ export function AdminEventsPage() {
                 to={`/admin/eventos/${e.id}`}
                 className="glass group block rounded-3xl p-5 transition hover:-translate-y-0.5 hover:ring-1 hover:ring-gold/40 sm:p-6"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h2 className="truncate font-display text-2xl">{e.nombre}</h2>
+                <div className="flex flex-col-reverse items-start gap-2 sm:flex-row sm:justify-between sm:gap-3">
+                  <div className="w-full min-w-0 sm:w-auto">
+                    <h2 className="line-clamp-2 break-words font-display text-2xl sm:line-clamp-1">{e.nombre}</h2>
                     <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-gold-200/80">
                       {e.slug ? (
                         <>

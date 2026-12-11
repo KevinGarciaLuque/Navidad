@@ -35,7 +35,7 @@ export function GuestsPanel({ eventId }: { eventId: number }) {
     <div className="space-y-5">
       <div className="grid grid-cols-3 gap-3">
         <Stat label="Personas que van" value={data.resumen.personas} tone="gold" />
-        <Stat label="Confirmaciones" value={data.resumen.confirmados} tone="green" />
+        <Stat label="Confirmados" value={data.resumen.confirmados} tone="green" />
         <Stat label="No asisten" value={data.resumen.noAsisten} tone="wine" />
       </div>
       <Card

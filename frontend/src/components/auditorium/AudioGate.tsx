@@ -15,7 +15,7 @@ interface Props {
 export function AudioGate({ onStart, titulo }: Props) {
   return (
     <motion.div
-      className="fixed inset-0 z-[70] flex flex-col items-center justify-center gap-[3vh] bg-forest/85 text-center backdrop-blur-md"
+      className="fixed inset-0 z-[70] flex flex-col items-center justify-center gap-[3vh] bg-forest/85 px-5 text-center backdrop-blur-md"
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 1.2 } }}
     >
@@ -24,7 +24,7 @@ export function AudioGate({ onStart, titulo }: Props) {
       <p className="max-w-[60vh] text-[2vh] text-ivory/70">
         Pantalla grande del corazón. Activa el sonido para acompañar cada mensaje con campanas, latidos y música.
       </p>
-      <div className="mt-[2vh] flex items-center gap-[2vh]">
+      <div className="mt-[2vh] flex flex-wrap items-center justify-center gap-[2vh]">
         <button
           onClick={() => onStart(true)}
           autoFocus
