@@ -1,9 +1,16 @@
-import { LogOut, UserRound, Users } from 'lucide-react';
+import { CalendarCheck, LogOut, Package, UserRound, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Link, Navigate, useLocation } from 'react-router';
+import { Link, Navigate, NavLink, useLocation } from 'react-router';
 import { adminSession, useAdminSession } from '../../lib/adminSession';
 import { Logo } from '../brand/Brand';
 import { Toaster } from './ui';
+
+/** Secciones que solo ve el dueño de la plataforma. */
+const OWNER_LINKS = [
+  { to: '/admin/reservas', label: 'Reservas', icon: CalendarCheck },
+  { to: '/admin/catalogo', label: 'Catálogo', icon: Package },
+  { to: '/admin/clientes', label: 'Clientes', icon: Users },
+];
 
 /** Estructura común del panel: exige sesión, muestra cabecera y avisos. */
 export function AdminShell({ children, crumbs }: { children: ReactNode; crumbs?: ReactNode }) {
@@ -22,14 +29,21 @@ export function AdminShell({ children, crumbs }: { children: ReactNode; crumbs?:
             </span>
           </Link>
           <div className="ml-auto flex items-center gap-3 text-sm">
-            {session.user.clienteId == null && (
-              <Link
-                to="/admin/clientes"
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-gold-200 ring-1 ring-gold/30 transition hover:bg-ivory/10"
-              >
-                <Users className="h-4 w-4" /> Clientes
-              </Link>
-            )}
+            {session.user.clienteId == null &&
+              OWNER_LINKS.map((l) => (
+                <NavLink
+                  key={l.to}
+                  to={l.to}
+                  aria-label={l.label}
+                  className={({ isActive }) =>
+                    `inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 ring-1 ring-gold/30 transition ${
+                      isActive ? 'bg-gold text-forest' : 'text-gold-200 hover:bg-ivory/10'
+                    }`
+                  }
+                >
+                  <l.icon className="h-4 w-4" /> <span className="hidden sm:inline">{l.label}</span>
+                </NavLink>
+              ))}
             <span className="hidden items-center gap-1.5 text-ivory/70 md:flex">
               <UserRound className="h-4 w-4" /> {session.user.nombre}
             </span>

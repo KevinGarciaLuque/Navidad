@@ -7,6 +7,7 @@ import { Link } from 'react-router';
 import { Backdrop } from '../components/ambient/Backdrop';
 import { Logo, Ornament } from '../components/brand/Brand';
 import { HeroHeart } from '../components/heart/HeroHeart';
+import { SiteFooter, SiteHeader } from '../components/site/SiteLayout';
 import { Reveal } from '../components/ui/Reveal';
 import { APP_NAME, CONTACT_URL, TAGLINE } from '../lib/brand';
 import { EVENT_TYPES } from '../lib/invitation';
@@ -75,19 +76,21 @@ function PhonePreview() {
 
 export function LandingPage() {
   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
     document.title = `${APP_NAME} · ${TAGLINE}`;
   }, []);
 
   return (
     <div className="relative">
       <Backdrop />
+      <SiteHeader />
       <div className="relative">
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-5 pt-6">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 pt-6">
           <Logo className="text-3xl" />
           <Link to="/admin" className="rounded-full px-4 py-2 text-sm font-semibold text-ivory/80 ring-1 ring-ivory/15 hover:bg-ivory/10 hover:text-ivory">
             Ingresar
           </Link>
-        </nav>
+        </div>
 
         <header className="mx-auto grid min-h-[86svh] max-w-6xl items-center gap-14 px-5 py-14 lg:grid-cols-[1.15fr_1fr]">
           <motion.div className="text-center lg:text-left" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease: EASE }}>
@@ -180,10 +183,9 @@ export function LandingPage() {
           </Reveal>
         </section>
 
-        <footer className="border-t border-gold/15 px-5 py-10 text-center">
-          <Logo className="text-2xl" />
-          <p className="mt-3 text-xs text-ivory/45">{TAGLINE}</p>
-        </footer>
+        <div className="voila bg-forest text-ivory">
+          <SiteFooter />
+        </div>
       </div>
     </div>
   );

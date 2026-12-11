@@ -3,12 +3,14 @@ import * as admin from '../controllers/adminController.js';
 import * as authC from '../controllers/authController.js';
 import * as inv from '../controllers/invitationController.js';
 import * as pub from '../controllers/publicController.js';
+import * as rent from '../controllers/rentalController.js';
 import { requireAuth } from '../middlewares/auth.js';
-import { loginLimiter, submitLimiter } from '../middlewares/rateLimit.js';
+import { loginLimiter, reservationLimiter, submitLimiter } from '../middlewares/rateLimit.js';
 import { loadTenant, ownEvent, ownMessage, platformOnly } from '../middlewares/tenant.js';
 import { validate } from '../middlewares/validate.js';
 import { UPLOAD_MIMES } from '../services/fileService.js';
 import * as i from '../validators/invitationSchemas.js';
+import * as v from '../validators/rentalSchemas.js';
 import * as s from '../validators/schemas.js';
 
 export const router = Router();
@@ -42,6 +44,11 @@ router.post(
 );
 router.get('/public/files/:fileId', validate(i.fileParam, 'params'), inv.file);
 
+// ── Rentas (Voilà)
+router.get('/public/catalog', rent.catalog);
+router.get('/public/catalog/photos/:photoId', validate(v.photoParam, 'params'), rent.photo);
+router.post('/public/reservations', reservationLimiter, validate(v.reservationSchema), rent.reserve);
+
 // ── Administración (JWT)
 const a = Router();
 a.use(requireAuth, loadTenant);
@@ -52,6 +59,16 @@ a.use('/messages/:id', ownMessage);
 a.get('/clients', platformOnly, inv.listClients);
 a.post('/clients', platformOnly, validate(i.createClientSchema), inv.createClient);
 a.patch('/clients/:id', platformOnly, validate(s.idParam, 'params'), validate(i.updateClientSchema), inv.updateClient);
+
+a.get('/catalog', platformOnly, rent.adminCatalog);
+a.post('/catalog/products', platformOnly, validate(v.productSchema), rent.createProduct);
+a.put('/catalog/products/:id', platformOnly, validate(s.idParam, 'params'), validate(v.productSchema), rent.updateProduct);
+a.delete('/catalog/products/:id', platformOnly, validate(s.idParam, 'params'), rent.deleteProduct);
+a.post('/catalog/photos', platformOnly, express.raw({ type: UPLOAD_MIMES, limit: '8mb' }), rent.uploadPhoto);
+a.put('/catalog/settings', platformOnly, validate(v.settingsSchema), rent.saveSettings);
+a.get('/reservations', platformOnly, rent.reservations);
+a.patch('/reservations/:id', platformOnly, validate(s.idParam, 'params'), validate(v.reservationPatchSchema), rent.updateReservation);
+a.delete('/reservations/:id', platformOnly, validate(s.idParam, 'params'), rent.deleteReservation);
 
 a.post('/invitations', validate(i.createInvitationSchema), inv.create);
 a.get('/events/:id/invitation', validate(s.idParam, 'params'), inv.get);

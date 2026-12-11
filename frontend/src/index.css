@@ -15,6 +15,7 @@
   --font-display: 'Cormorant Garamond', 'Times New Roman', serif;
   --font-sans: 'Manrope Variable', 'Segoe UI', system-ui, sans-serif;
   --font-hand: 'Caveat', 'Segoe Print', cursive;
+  --font-voila: 'EB Garamond', 'Times New Roman', serif;
 
   --ease-cinema: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -165,4 +166,24 @@
   .input[aria-invalid='true'] {
     border-color: rgb(253 164 175 / 0.6);
   }
+}
+
+/* Voilà: negro y champaña, como los uniformes. Redefine los colores solo dentro del sitio de rentas. */
+.voila {
+  --color-forest: #0c0b0a;
+  --color-forest-900: #060505;
+  --color-gold: #dcc7a2;
+  --color-gold-200: #eddcc0;
+  --color-ivory: #f8f3ea;
+}
+.voila .glass {
+  background: linear-gradient(160deg, rgb(38 35 31 / 0.75), rgb(19 17 15 / 0.85));
+  border-color: rgb(220 199 162 / 0.18);
+}
+.voila .input {
+  background: rgb(6 5 5 / 0.6);
+}
+.voila .input:focus {
+  border-color: rgb(220 199 162 / 0.7);
+  box-shadow: 0 0 0 4px rgb(220 199 162 / 0.15);
 }

@@ -10,7 +10,7 @@ const MAX_TOTAL = 60 * MB;
 export const UPLOAD_MIMES = ['image/jpeg', 'image/png', 'image/webp', 'audio/mpeg'];
 
 /** Identifica el tipo por los primeros bytes: no se confía en la cabecera que envía el navegador. */
-function sniff(b: Buffer): string | null {
+export function sniff(b: Buffer): string | null {
   if (b.length < 12) return null;
   if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
   if (b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'image/png';

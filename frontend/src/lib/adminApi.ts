@@ -2,6 +2,7 @@ import { API_URL } from './config';
 import { ApiError, request } from './api';
 import { adminSession } from './adminSession';
 import type { EventType, Invitation } from './invitation';
+import type { Product, ProductData, Reservation, ReservationState } from './rental';
 import type {
   AdminEventSummary,
   AdminMessage,
@@ -58,6 +59,18 @@ export interface GuestList {
 }
 
 export const adminApi = {
+  catalog: () => authed<{ productos: Product[]; whatsapp: string }>('/catalog'),
+  createProduct: (input: ProductData) => authed<{ id: number }>('/catalog/products', json('POST', input)),
+  updateProduct: (id: number, input: ProductData) => authed<{ ok: boolean }>(`/catalog/products/${id}`, json('PUT', input)),
+  deleteProduct: (id: number) => authed<{ ok: boolean }>(`/catalog/products/${id}`, json('DELETE')),
+  uploadPhoto: (photo: Blob) =>
+    authed<{ id: string }>('/catalog/photos', { method: 'POST', body: photo, headers: { 'Content-Type': 'image/jpeg' } }),
+  saveCatalogSettings: (whatsapp: string) => authed<{ whatsapp: string }>('/catalog/settings', json('PUT', { whatsapp })),
+  reservations: () => authed<{ reservations: Reservation[] }>('/reservations'),
+  setReservationState: (id: number, estado: ReservationState) =>
+    authed<{ reservation: Reservation }>(`/reservations/${id}`, json('PATCH', { estado })),
+  deleteReservation: (id: number) => authed<{ ok: boolean }>(`/reservations/${id}`, json('DELETE')),
+
   clients: () => authed<{ clients: Client[] }>('/clients'),
   createClient: (input: { nombre: string; telefono: string; correo: string; password: string; maxEventos: number; venceEl: string | null }) =>
     authed<{ id: number }>('/clients', json('POST', input)),

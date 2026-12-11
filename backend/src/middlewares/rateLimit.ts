@@ -29,6 +29,16 @@ export const submitLimiter = rateLimit({
   message: message('Hay muchos envíos en este momento. Intenta de nuevo en unos segundos.'),
 });
 
+/** Reservas: suficiente para un cliente real, corta el envío masivo. */
+export const reservationLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  skip,
+  message: message('Recibimos varias reservas desde tu conexión. Espera unos minutos.'),
+});
+
 /** Límite general de la API. */
 export const apiLimiter = rateLimit({
   windowMs: 60 * 1000,
