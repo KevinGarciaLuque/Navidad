@@ -1,8 +1,9 @@
-import { Check, Download, Inbox, Search, Trash2, X } from 'lucide-react';
+import { BookHeart, Check, Download, Inbox, Search, Trash2, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { adminApi, downloadBlob } from '../../../lib/adminApi';
 import { colorHex } from '../../../lib/colors';
+import { renderMemoryBook } from '../../../lib/memoryBook';
 import { toast, toastError } from '../../../lib/toast';
 import type { AdminMessage, EventDetail, MessageState } from '../../../lib/types';
 import { cardEvent, cardFileName, renderWishCard } from '../../../lib/wishCard';
@@ -66,6 +67,27 @@ export function ModerationPanel({ detail, messages, onChanged, onPatch }: Props)
       downloadBlob(await renderWishCard(m, cardEvent(detail.invitacion, event.nombre)), cardFileName(m.nombre));
     } catch (err) {
       toastError(err, 'No se pudo generar la tarjeta');
+    }
+  };
+
+  const [bookProgress, setBookProgress] = useState<string | null>(null);
+
+  const downloadBook = async () => {
+    const approved = messages.filter((m) => m.estado === 'aprobado').sort((a, b) => a.fechaEnvio.localeCompare(b.fechaEnvio));
+    setBookProgress('Preparando…');
+    try {
+      const blob = await renderMemoryBook({
+        capacidad: event.capacidad,
+        messages: approved,
+        event: cardEvent(detail.invitacion, event.nombre),
+        onProgress: (done, total) => setBookProgress(`Tarjeta ${done} de ${total}…`),
+      });
+      downloadBlob(blob, `libro-de-recuerdos-${event.codigo}.pdf`);
+      toast('Libro de recuerdos descargado');
+    } catch (err) {
+      toastError(err, 'No se pudo generar el libro');
+    } finally {
+      setBookProgress(null);
     }
   };
 
@@ -138,6 +160,17 @@ export function ModerationPanel({ detail, messages, onChanged, onPatch }: Props)
             Aprobar todos los pendientes
           </ConfirmAction>
         )}
+        <div className="glass rounded-2xl p-4">
+          <Action tone="gold" className="w-full" icon={<BookHeart className="h-4 w-4" />} busy={!!bookProgress} disabled={!counts.aprobado} onClick={downloadBook}>
+            Libro de recuerdos
+          </Action>
+          <p className="mt-2 text-center text-xs text-ivory/55" aria-live="polite">
+            {bookProgress ??
+              (counts.aprobado
+                ? `PDF con el corazón y ${counts.aprobado === 1 ? 'la tarjeta aprobada' : `las ${counts.aprobado} tarjetas aprobadas`}.`
+                : 'Disponible cuando apruebes el primer mensaje.')}
+          </p>
+        </div>
       </div>
 
       <Card>

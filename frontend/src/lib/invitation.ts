@@ -15,6 +15,9 @@ export const EVENT_TYPES: Record<EventType, { nombre: string; emoji: string; eje
   otro: { nombre: 'Otro', emoji: '✨', ejemplo: 'Nuestra celebración' },
 };
 
+/** Canción incluida para cada tipo de evento (suena cuando la invitación no tiene una propia). */
+export const eventMusic = (tipo: EventType) => `/audio/musica-${tipo in EVENT_TYPES ? tipo : 'otro'}.mp3`;
+
 export interface ThemeStyle {
   nombre: string;
   bg: string;

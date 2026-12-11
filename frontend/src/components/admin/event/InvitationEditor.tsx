@@ -1,7 +1,7 @@
 import { CalendarDays, Eye, Gift, ImagePlus, ListOrdered, LoaderCircle, MessageCircle, Music, Palette, Plus, Save, ToggleRight, Trash2, UserCheck } from 'lucide-react';
 import { useEffect, useState, type ChangeEvent, type ReactNode } from 'react';
 import { adminApi } from '../../../lib/adminApi';
-import { EVENT_TYPES, fileUrl, invitationUrl, THEMES, type EventType, type Invitation, type InvitationContent, type ModuleKey, type Theme } from '../../../lib/invitation';
+import { EVENT_TYPES, eventMusic, fileUrl, invitationUrl, THEMES, type EventType, type Invitation, type InvitationContent, type ModuleKey, type Theme } from '../../../lib/invitation';
 import { toast, toastError } from '../../../lib/toast';
 import { DateInput, DateTimeField } from '../DateTimeField';
 import { Action, Card, Field, Toggle } from '../ui';
@@ -271,11 +271,21 @@ export function InvitationEditor({ invitation, onSaved }: { invitation: Invitati
             <div className="space-y-4">
               <Field label="Música de fondo">
                 <select className="input" value={customMusic ? 'propia' : c.musica} onChange={(e) => e.target.value !== 'propia' && set({ musica: e.target.value })}>
-                  <option value="ambiente">Melodía suave incluida</option>
+                  <option value="ambiente">Canción incluida para {EVENT_TYPES[draft.tipo].nombre}</option>
                   <option value="">Sin música</option>
                   {customMusic && <option value="propia">Mi canción (MP3 subido)</option>}
                 </select>
               </Field>
+              {c.musica && (
+                <audio
+                  key={c.musica === 'ambiente' ? draft.tipo : c.musica}
+                  src={c.musica === 'ambiente' ? eventMusic(draft.tipo) : fileUrl(c.musica)}
+                  controls
+                  preload="none"
+                  className="w-full [color-scheme:dark]"
+                  aria-label="Escuchar la canción"
+                />
+              )}
               <FileButton busy={uploading} accept="audio/mpeg,.mp3" onChange={(e) => upload(e, ([id]) => setAndEnable({ musica: id }, 'musica'), false)}>
                 Subir mi canción (MP3, máx. 8 MB)
               </FileButton>

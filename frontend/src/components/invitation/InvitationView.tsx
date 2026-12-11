@@ -1,8 +1,7 @@
 import { Music, VolumeX } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { fileUrl, mapQuery, spotifyEmbed, THEMES, videoEmbed, type PublicInvitation } from '../../lib/invitation';
-import { MUSIC } from '../../lib/sound';
+import { eventMusic, fileUrl, mapQuery, spotifyEmbed, THEMES, videoEmbed, type PublicInvitation } from '../../lib/invitation';
 import { Reveal } from '../ui/Reveal';
 import { Flourish } from './Decor';
 import { Envelope } from './Envelope';
@@ -33,7 +32,7 @@ export function InvitationView({ data, preview }: { data: PublicInvitation; prev
   const [sealed, setSealed] = useState(m.sobre);
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
-  const music = m.musica && c.musica ? (c.musica === 'ambiente' ? MUSIC.ambiente : fileUrl(c.musica)) : null;
+  const music = m.musica && c.musica ? (c.musica === 'ambiente' ? eventMusic(data.tipo) : fileUrl(c.musica)) : null;
 
   const play = () => {
     // Si el navegador lo bloquea, el botón flotante queda disponible.
